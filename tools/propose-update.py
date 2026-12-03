@@ -71,12 +71,13 @@ def propose(metadata, agent, version, uri, digest, source, extension=None, ident
     text = replace_once(text, old['archiveSha256'], digest)
     if agent == 'azure-monitor-agent':
         text = replace_once(text, old['archiveUrl'], uri)
-        text = replace_once(text, old['packageIdentifier'], identifier)
+        text = replace_once(text, f'handlerVersion = "{old["extensionVersion"]}";', f'handlerVersion = "{extension}";')
         text = replace_once(text, old['nestedPackageSha256'], nested)
         item.update(extensionVersion=extension, packageIdentifier=identifier, nestedPackageSha256=nested)
     else:
         item['packageIdentifier'] = f'mdatp_{version}_amd64.deb'
-    item['priorRuntimeEvidence'] = {k: old[k] for k in ['upstreamVersion', 'testedStatus', 'evidenceLevel', 'evidenceDate', 'limitations']}
+    item['priorRuntimeEvidence'] = {k: old[k] for k in ['upstreamVersion', 'testedStatus', 'evidenceLevel', 'evidenceDate', 'limitations', 'runtimeEvidence'] if k in old}
+    item['runtimeEvidence'] = {'status': 'Not runtime tested for this proposed upstream tuple; previous runtime observations are historical only'}
     item['limitations'] = ['Prior-tuple limitations, not retested for this proposal: ' + ' '.join(old['limitations'])]
     tags = subprocess.check_output(['git', 'tag', '--list'], cwd=ROOT).decode().splitlines() if published_tags is None else published_tags
     published = [int(release.TAG.fullmatch(t)[3]) for t in tags if release.TAG.fullmatch(t) and release.TAG.fullmatch(t).group(1, 2) == (agent, version)]
@@ -118,7 +119,7 @@ def main():
     if discovery.version_key(ama['version']) > discovery.version_key(old_ama['extensionVersion']):
         digest = archives[0]['sha256ComputedByUs']
         version, identifier, nested = inspect_ama(archives[0]['uri'], digest)
-        path = ROOT / 'pkgs/azure-monitor-agent.nix'
+        path = release.recipe_path('azure-monitor-agent')
         metadata, files[path], entry = propose(metadata, 'azure-monitor-agent', version, archives[0]['uri'], digest, path.read_text(), ama['version'], identifier, nested)
         entries.append(('azure-monitor-agent', entry))
     elif ama['version'] == old_ama['extensionVersion'] and archives[0]['sha256ComputedByUs'] != old_ama['archiveSha256']:

@@ -4,8 +4,16 @@
 
 This experimental community project has no stable release or support SLA.
 Review targets current `main` only. Microsoft does not support these NixOS
-integrations. Defender real-time interception failed in the last tests and eBPF
-was not initialised; do not rely on this project for endpoint protection.
+integrations. Local real-time interception and eBPF worked in native-host mode in
+one isolated test on 2026-12-03, including after reboot; cloud EDR freshness and
+Azure-resource correlation are not validated. Experimental local success does
+not mean protected; do not rely on this project for endpoint protection.
+
+Native mode deliberately changes the host-wide conventional interpreter, adds a
+read-only original vendor bind and aliases the actual host PAM library at a fixed
+path; these are not authentication-policy substitutes or sandbox guarantees.
+Review [ownership/cleanup and namespace risks](docs/adrs/0006-defender-native-host.md).
+No native bytes or licence/platform/integrity/tamper/kernel checks are bypassed.
 
 ## Report privately
 

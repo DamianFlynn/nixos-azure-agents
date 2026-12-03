@@ -29,7 +29,7 @@ let
     inherit name;
     targetPkgs = p: with p; [
       glibc stdenv.cc.cc.lib systemd libselinux libseccomp util-linux
-      openssl libcap acl zlib fuse sqlite pcre2 iptables libmnl
+      openssl libcap acl zlib fuse sqlite pcre2 iptables libmnl elfutils pam
       coreutils gnugrep gnused gzip bash curl cacert
     ];
     extraBwrapArgs = [

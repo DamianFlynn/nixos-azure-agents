@@ -65,8 +65,9 @@ its notes. Preflight requires successful source, package/VM and anonymous consum
 jobs on this exact main commit, not an earlier green commit or a failed rerun.
 
 Real publication is additionally disabled in `release/agents.json`. The first real
-release must wait for the separately reviewed hardened Monitor module import and
-explicit manager authority. Enabling that gate is a reviewed source change, not a
+release still needs explicit manager authority after reviewed hardened runtime
+import and green checks; the runtime sources are included, but inclusion alone is
+not authorisation. Enabling that gate is a reviewed source change, not a
 workflow input bypass. This document and a successful dry run are not authorisation
 to create the first tag.
 

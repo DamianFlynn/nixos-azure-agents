@@ -8,6 +8,7 @@
       services.azureAgents.defender = {
         enable = true;
         acknowledgeUnsupported = true;
+        runtime = "fhs-diagnostic"; # Mock onboarding permissions only, never host protection.
         onboardingFile = "/run/test-onboarding.json";
         package = pkgs.writeShellScriptBin "mdatp-daemon" ''exec ${pkgs.coreutils}/bin/sleep infinity'';
       };

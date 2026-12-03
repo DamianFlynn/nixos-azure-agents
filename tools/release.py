@@ -26,6 +26,15 @@ def load_metadata():
     return json.loads((ROOT / "release/agents.json").read_text())
 
 
+def recipe_path(agent):
+    return ROOT / ('pkgs/ama-sources.nix' if agent == 'azure-monitor-agent' else 'pkgs/mdatp.nix')
+
+
+def recipe_source(agent):
+    source = recipe_path(agent).read_text()
+    return re.search(r'(?s)stable = \{(.*?)\n  \};', source)[1] if agent == 'azure-monitor-agent' else source
+
+
 def tag_for(agent, item):
     tag = f"{agent}-{item['upstreamVersion']}-r{item['packagingRevision']}"
     match = TAG.fullmatch(tag)
@@ -56,16 +65,20 @@ def validate(metadata=None, ref=None):
     for agent in AGENTS:
         item = metadata['agents'][agent]
         tag_for(agent, item)
-        source = (ROOT / f"pkgs/{agent}.nix").read_text()
+        source = recipe_source(agent)
         version = re.search(r'\bversion = "([^"]+)";', source)[1]
-        digest = re.search(r'\bsha256 = "([0-9a-f]{64})";', source)[1]
+        hash_field = 'archiveHash' if agent == 'azure-monitor-agent' else 'sha256'
+        digest = re.search(r'\b' + hash_field + r' = "([0-9a-f]{64})";', source)[1]
         if version != item['upstreamVersion'] or digest != item['archiveSha256']:
             raise ValueError("Metadata/package version or archive hash mismatch: " + agent)
         url = re.search(r'\burl = "([^"]+)";', source)[1].replace('${version}', version)
         if url != item['archiveUrl']:
             raise ValueError("Metadata/package URL mismatch: " + agent)
-        if agent == 'azure-monitor-agent' and (item['packageIdentifier'] not in source or item['nestedPackageSha256'] not in source):
-            raise ValueError("AMA bundled package identity/hash mismatch")
+        expected_identifier = f'azuremonitoragent_{version}_x86_64.deb' if agent == 'azure-monitor-agent' else f'mdatp_{version}_amd64.deb'
+        if item['packageIdentifier'] != expected_identifier:
+            raise ValueError('Native package identifier mismatch')
+        if agent == 'azure-monitor-agent' and (item['nestedPackageSha256'] not in source or f'handlerVersion = "{item["extensionVersion"]}";' not in source):
+            raise ValueError("AMA bundled package identity/hash or extension mismatch")
         changelog_section(tag_for(agent, item))
     # A packaging/runtime change after a published point requires a new revision.
     tags = subprocess.check_output(['git', 'tag', '--list'], cwd=ROOT).decode().splitlines()
@@ -76,7 +89,9 @@ def validate(metadata=None, ref=None):
             latest = max(same, key=tag_key)
             paths = [f'pkgs/{agent}.nix', 'modules', 'flake.nix', 'flake.lock']
             if agent == 'azure-monitor-agent':
-                paths.append('runtime')
+                paths += ['pkgs/ama-sources.nix', 'runtime/bootstrap-ama.sh', 'runtime/generate-collectors.py', 'runtime/ama-prerequisites.py']
+            else:
+                paths += ['pkgs/mdatp-native.nix', 'runtime/mdatp-native-layout.sh']
             changed = subprocess.check_output(['git', 'diff', '--name-only', latest, 'HEAD', '--', *paths], cwd=ROOT)
             if changed and item['packagingRevision'] <= int(TAG.fullmatch(latest)[3]):
                 raise ValueError('Packaging/runtime changed without revision bump: ' + agent)
@@ -209,6 +224,9 @@ def render_notes(manifest):
         upstream = item['upstreamVersion'] + (f"; extension {item['extensionVersion']}" if 'extensionVersion' in item else '')
         lines.append(f"| {agent} | `{upstream}` / `{item['packageIdentifier']}` | r{item['packagingRevision']} | `{item['archiveSha256']}` | {item['testedStatus']}; {item['evidenceLevel']}; {item['evidenceDate']} | {' '.join(item['limitations'])} |")
     lines += ['', m['hashProvenance'], 'MDE mirrors are two official distribution feeds within the same vendor trust domain, not independent signatures.', '',
+              '## Runtime evidence scope and compatibility footprint', '',
+              'Local success does not mean protected; cloud EDR freshness and Azure-resource correlation need separate validation. FHS Defender is diagnostics only.', '',
+              '```json', json.dumps({agent: item.get('runtimeEvidence', {'status': 'Not recorded'}) for agent, item in m['agents'].items()}, indent=2), '```', '',
               '## Build baseline and source pin', '', '```json', json.dumps(m['nixpkgs'], indent=2), '```', '', '```nix',
               f'inputs.azure-agents.url = "{m["pin"]}";', 'inputs.azure-agents.inputs.nixpkgs.follows = "nixpkgs";', '```', '',
               'Commit the resulting consumer lock file. A tag names the whole flake; following consumer nixpkgs means the consumer baseline can differ from this table.', '',

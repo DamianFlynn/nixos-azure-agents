@@ -7,7 +7,8 @@
    used. Defender comes from its public package distribution. Downloaded vendor
    software is not re-licensed by this repository.
 2. **Packaging** copies native files unchanged into Nix outputs and constructs
-   FHS launch environments. It does not patch interpreters, RPATHs or ELF bytes,
+   FHS AMA core/launcher and explicit host/native launch environments. It does not
+   patch interpreters, RPATHs or ELF bytes,
    run distribution maintainer scripts, or repackage vendor archives for release.
 3. **Runtime integration** is independently written NixOS/systemd configuration,
    a Monitor launcher and a DCR-to-local-collector generator. It supplies paths,
@@ -22,8 +23,8 @@ unchanged is an integrity property, **not** a vendor compatibility guarantee.
 
 ## Identity is configuration; tokens are secrets
 
-Monitor uses the real public client UUID of a user-assigned managed identity
-already attached to the VM. Native AMA processes obtain temporary credentials
+Monitor uses a genuinely enabled system identity or the real public client UUID
+of a UAMI already attached to the VM. Native AMA processes obtain temporary credentials
 via the Azure instance metadata protocol; the preparation script supplies the
 real identity selection and the generator reads actual VM metadata. A client UUID is not a token, subscription
 identifier or workspace key. Identity assignment and DCR association happen
@@ -44,6 +45,19 @@ independent publisher hash**. A human-reviewed PR can now propose pins, release
 metadata and changelog entries, with new tuples explicitly marked not runtime
 tested. A maintainer reviews licensing, native-byte checks and runtime evidence
 before merging; a separate manual release workflow grants no deployment authority. See [the full procedure](acquisition-and-updates.md).
+
+## Host namespaces and aliases are explicit, not isolation guarantees
+
+AMA root-disk collection runs original Telegraf through an external loader in
+host mounts; AMA core remains FHS and needs no global interpreter alias. Defender
+native-host opts into a host-wide conventional interpreter, read-only original
+vendor path and alias of the actual host PAM inode, with real libelf dependency.
+Foreign paths/drift refuse; no PAM-policy replacement or fake kernel data is used.
+FHS Defender is diagnostics only and cannot provide host real-time protection.
+Read the [Monitor](adrs/0005-monitor-host-disk-collector.md) and
+[Defender](adrs/0006-defender-native-host.md) decisions before enabling. The local
+native test passed including reboot, but cloud EDR/Azure correlation did not;
+local success does not mean protected.
 
 ## Deliberate absence of bypasses
 

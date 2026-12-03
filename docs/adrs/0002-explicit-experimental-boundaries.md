@@ -16,7 +16,15 @@ Keep both agents off by default. Require unsupported-platform acknowledgement
 for declarative activation and runtime path inputs for private onboarding data.
 Expose an install-without-boot-activation Monitor mode for an external host
 controller, not as implicit consent. Document Monitor's tested ingestion profile
-separately from packaging lifecycle and Defender's unresolved real-time failure.
+separately from packaging lifecycle and Defender's then-unresolved real-time
+failure (historical context, not the current native-host result).
+
+## Follow-up — 2026-12-03
+
+[0006](0006-defender-native-host.md) records the isolated native-host local
+interception/eBPF pass including reboot. Cloud EDR freshness and Azure-resource
+correlation remain unvalidated. Local success does not mean protected; FHS is
+diagnostics only. The original default-off/separate-evidence decision remains.
 
 ## Consequences and verification
 

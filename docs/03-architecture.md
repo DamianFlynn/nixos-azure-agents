@@ -33,8 +33,10 @@ onboarding data.
 
 ## 4. Solution strategy
 
-Nix recipes pin upstream bytes; FHS environments provide expected libraries and
-paths without modifying native programs; NixOS modules define users, paths and
+Nix recipes pin upstream bytes; FHS environments supply AMA core/launcher libraries,
+while host Telegraf uses an external loader and recommended experimental Defender
+runs natively with explicit host-wide ABI aliases. No native program is patched.
+NixOS modules define users, paths and
 service relationships. Independent launch/generation scripts translate runtime
 configuration while preserving actual NixOS identity. All activation requires
 both enablement and unsupported-platform acknowledgement.
@@ -43,8 +45,11 @@ both enablement and unsupported-platform acknowledgement.
 
 | Component | Responsibility |
 |---|---|
-| `pkgs/` | Unchanged payloads and FHS launch environments |
+| `pkgs/` | Unchanged payloads, explicit stable/previous AMA pins, AMA FHS/host launchers and native/diagnostic Defender |
 | `modules/agents.nix` | Options, default-off assertions, users, state and systemd |
+| `modules/mdatp-native-host.nix` | Explicit conventional interpreter, read-only host bind and actual-host PAM alias |
+| `runtime/mdatp-native-layout.sh` | Manifest/namespace/owned-path guards and conservative cleanup |
+| `runtime/ama-prerequisites.py` | Real IMDS identity preflight, no response/token logging |
 | `runtime/bootstrap-ama.sh` | Monitor setup using runtime managed identity |
 | `runtime/generate-collectors.py` | Real DCR collectors translated to local config |
 | `tools/discover-upstream.py` | Anonymous, allowlisted public-version observation |
@@ -62,20 +67,22 @@ sequenceDiagram
   participant G as Independent collector generator
   S->>L: validate opt-in identity and native bytes
   L->>L: prepare paths and environment
-  S->>A: start native core and collection services in FHS
+  S->>A: start core and launcher in FHS
   A->>I: real VM identity / temporary credentials
   A->>C: retrieve associated configuration
   C-->>A: DCR data cached locally
-  S->>G: wait for cache then generate CPU/journal config
+  S->>G: bounded cache wait; generate selected percentage gauges/journal
   G->>I: read actual VM metadata
   G->>G: write local collector configuration
-  S->>A: start configured Telegraf and journal forwarding
+  S->>A: host Telegraf via external loader; journal forwarding
   A->>C: telemetry (tested profile only)
 ```
 
-Defender has a separate preparation/onboarding/service lifecycle. A running
-process or completed onboarding does not imply a functioning eBPF collector or
-real-time protection.
+Defender's native preparation binds original bytes read-only into host mounts and
+aliases the actual host PAM inode, with real libelf dependency and conventional
+interpreter. Local eBPF/interception passed in one isolated test including after
+reboot; FHS remains diagnostics only. A running process or local success does not
+establish cloud EDR freshness, Azure correlation or that the host is protected.
 
 ## 7. Deployment view
 
@@ -107,14 +114,16 @@ source releases, and evidence boundaries.
 | Correct collector translation | Synthetic DCR unit tests; do not infer all DCR support |
 | Reproducible observation | Manifest disagreement and dual-mirror hash tests |
 | Public-safe source | Artifact gate and full reachable-history secret scan |
-| Runtime fitness | Separate controlled Azure tests; currently incomplete |
+| Runtime fitness | One isolated AMA lifecycle/local native-MDE test; cloud EDR/correlation and broader matrix incomplete |
 
 ## 11. Risks and technical debt
 
 NixOS compatibility can change at any vendor release. FHS/kernel assumptions,
 eBPF initialisation, tamper controls, licensing interpretation and absent public
-publisher-authenticated AMA hashes remain risks. Cold boot and rollback lifecycle
-coverage lag the isolated runtime test. Neither passing CI nor unchanged bytes
+publisher-authenticated AMA hashes remain risks. Host-wide loader/PAM ownership,
+startup warnings, incomplete unit resource accounting, mutable-state rollback and
+unvalidated cloud EDR/correlation require separate review. The isolated lifecycle
+pass is not a broad supported matrix. Neither passing CI nor unchanged bytes
 remove these risks; see [operations](06-operations.md).
 
 ## 12. Glossary

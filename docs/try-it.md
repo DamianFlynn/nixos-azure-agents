@@ -10,8 +10,10 @@ valuable as bug reports. Pick the lowest-risk level you are comfortable with.
 3. **Disposable Azure VM, Monitor only.** Follow the [consumer guide](04-how-to-use.md) on a
    throwaway NixOS VM with its own workspace. Check actual rows arrive (Heartbeat, Perf,
    Syslog) before saying it works.
-4. **Defender (optional, experimental).** Real-time interception failed in testing; only try on
-   a disposable host with your own entitlement and report what you see honestly.
+4. **Defender (optional, experimental).** Native-host local interception/eBPF passed one
+   isolated 2026-12-03 test including reboot; cloud EDR/Azure correlation are not validated.
+   Review host-wide loader/PAM layout before trying on a disposable entitled host;
+   local success does not mean protected. FHS is diagnostics only.
 
 Report with the issue forms: "It worked for me" or "Bug report". Include the commit, NixOS
 version and which level above you reached. **Never** include tokens, onboarding files,

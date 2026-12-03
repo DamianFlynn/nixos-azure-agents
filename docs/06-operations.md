@@ -1,81 +1,96 @@
 # 06 — Operations, evidence and troubleshooting
 
-## Evidence boundary (2026-12-03)
+## Evidence boundary — 2026-12-03
 
-Monitor produced truthful NixOS Heartbeat, real CPU Perf and user/daemon Syslog
-in a controlled Azure runtime test using unchanged native bytes. That result is
-not a claim for every DCR, kernel, network topology or packaging lifecycle.
-Declarative cold boot, broader collectors, live DCR changes and update/rollback
-still need independent end-to-end coverage. Scheduled configuration refresh exists
-in code; its existence alone is not evidence that every DCR change works.
+One isolated **NixOS 26.05 / Linux 6.18.63 / x86_64 Azure** experiment established:
 
-Defender onboards, licenses, updates definitions and scans on demand in the
-original tests. Real-time interception failed twice; the eBPF collector was not
-initialised. An additional investigation is pending. **Do not describe this as
-working host protection, even if a daemon is active or an on-demand scan passes.**
+| Area | Observed result | Not inferred |
+|---|---|---|
+| AMA | Truthful NixOS Heartbeat; CPU, memory, physical-root-disk percentage and journal ingestion; full module reboot; actual live DCR change without CoreAgent restart; public 1.46.0-1610 ↔ 1.46.1-1628 cycle; removal and missing-identity/association failure cases | Every counter/DCR/kernel/network, fleet capacity or unattended-safe upgrades |
+| MDE native-host | Two distinct host EICAR downloads quarantined automatically before any read/custom scan, second after reboot; licensed/healthy, updated definitions, vendor-selected unchanged eBPF object | A general claim that the host is protected, lossless/full EDR or supported platform |
+| Cloud EDR / Azure correlation | Not validated: lastSeen did not advance, bounded hunting query returned no tagged events, process stimulus had a fixture error; no Defender for Cloud linkage | Sustained reporting, ingestion SLA, or conclusive absence of sensor events |
 
-Hosted CI exercises evaluation, unchanged-byte checks, generators and a Linux
-VM. It uses no Azure credentials or live onboarding and does not establish cloud
-ingestion, cold-boot Azure readiness or endpoint protection.
+Earlier FHS sensor processes missed host interception despite healthy/licensed
+status. **FHS is diagnostics only**, not the recommended host sensor mode. Native
+host success depended on normal libelf resolution and discovery of the actual
+host PAM library at the vendor's fixed path, not changed vendor bytes or security
+weakening. All 364 original MDE manifest entries matched. SDK warnings, drops and
+brief unhealthy/unavailable startup states remain observations, not deleted errors.
+
+The tested AMA DCR was restored to its earlier CPU-only baseline after the wider
+profile experiment. Earlier memory/disk evidence is not a claim that every final
+cache contains all gauges. The manager also independently confirmed real NixOS
+heartbeats under both public AMA versions.
+
+Hosted CI uses no Azure credentials, live onboarding or fake telemetry acceptance.
+It checks bytes, modes, normal native library resolution, generators, genuine
+offline IMDS failure, preparation/drift/reboot and synthetic layout ownership.
+It is not a new live cloud test or endpoint-protection certification.
 
 ## Diagnostic order
 
-1. Check your evaluated opt-in and unsupported acknowledgement, architecture and
-   package pins. For runtime-disabled images, verify the host controller's consent
-   and identity validation rather than enabling units blindly.
-2. Check the real identity file, VM identity assignment and IMDS reachability.
-   Never print tokens or onboarding contents to a shared terminal or CI log.
-3. Check DCR association to the actual VM, destination/DCE, outbound TLS/DNS and
-   scoped control-plane permissions. Avoid granting broad guest roles as a fix.
-4. Review the named units with `systemctl status` and `journalctl -u UNIT`.
-   Inspect generated collector configuration locally. Remove identifying fields
-   before sharing even small excerpts.
-5. Verify fresh data at the real destination. A status line or generated file
-   proves neither successful upload nor correct contents.
-6. For Defender, distinguish onboarding/licensing/definition/scan results from
-   kernel/eBPF and actual real-time interception. Preserve an honest failure.
+1. Verify evaluated opt-in, unsupported acknowledgement, package/mode, kernel and
+   host-wide [compatibility implications](adrs/0006-defender-native-host.md).
+2. Check actual assigned system/UAMI identity and IMDS reachability. Never print
+   tokens, onboarding contents or response bodies into shared logs.
+3. Check actual VM DCR association, source subset, destination/DCE, outbound
+   TLS/DNS and scoped control-plane permissions; do not guess broad guest roles.
+4. Review named units and their first failure. Unknown base-XML drift, missing
+   identity or missing native association/config cache fails closed (exit 78,
+   no retry storm); preserve the diagnostic rather than forcing a restart loop.
+5. Check fresh destination rows separately from active processes/generated files.
+6. For native MDE, observe bounded readiness, normal libelf/PAM resolution, real
+   eBPF health and independently authorised actual interception, then cloud EDR
+   freshness/correlation separately. Never repeat malware until it appears to pass.
 
 ## Common failures
 
 | Symptom | Next check |
 |---|---|
-| Module assertion | Explicit acknowledgement; real UUID or valid runtime pathname; fixed environment path |
-| Vendor extension exit 51 | Expected unsupported-platform rejection; this project does not use or patch that installer |
-| No DCR cache / collector timeout | Real VM association, identity and configuration connectivity |
-| No Perf/Syslog | Actual selected DCR streams and supported narrow generator profile; destination query |
-| Vendor integrity/tamper error | Stop; compare originals and report sanitised evidence, do not patch bytes |
-| Defender eBPF inactive | Known unresolved failure; use a supported host for protection |
-| Download hash mismatch | Fail closed; investigate provenance and mirror agreement, do not accept a guessed hash |
+| Assertion | Explicit acknowledgement; real UUID/runtime path; matching native package/mode; fixed environment path |
+| Extension exit 51 | Expected unsupported-platform rejection; this project does not run/patch that installer |
+| No native DCR cache | Actual association, selected identity, endpoint/connectivity/permissions; bounded failure is intentional |
+| Wrong root-disk gauge | Host Telegraf external loader/namespace, not FHS root or a fabricated `/host` prefix |
+| Missing Perf/Syslog | Actual DCR plus local sources/facilities, supported percentage mapping and destination query |
+| Native layout refuses | Foreign mount/PAM inode, receipt drift or private mount namespace; inspect ownership, do not overwrite |
+| MDE eBPF inactive | Observe bounded startup; real libelf, actual host PAM path, real kernel data; stop on genuine native refusal |
+| Cloud lastSeen/hunting gap | Unvalidated separately; do not label local AV success cloud EDR or add roles/consent blindly |
+| Integrity/tamper/hash mismatch | Stop; compare originals/provenance, do not patch bytes or bless a new hash |
 
-## Updates and rollback
+## Update, rollback, removal
 
-Review [discovery](acquisition-and-updates.md) and [maintenance](08-maintenance.md).
-Pin a reviewed input and keep the prior system generation. Test package and
-module changes in an isolated VM, verify actual telemetry, and separately test
-rollback. A NixOS generation rollback does **not** necessarily reverse mutable
-vendor state, onboarding or definitions. Disable the modules/controller and
-rebuild to stop activation; state deletion or offboarding is a separate,
-operator-controlled vendor procedure. Do not promise unattended safe upgrades.
+Keep a prior generation and test your exact baseline. The isolated public AMA
+cycle and removal passed bounded checks, not all future upgrades. Native cache
+refresh restarts changed collectors, not the entire CoreAgent tree. Removing the
+module stopped its units/processes and bounded closed queries had no rows; this
+is not an ingestion-latency guarantee.
+
+Nix rollback does not undo mutable configuration, onboarding or definitions.
+Normal native-MDE stop validates ownership before unbinding/removing its owned
+PAM alias; it never deletes a foreign replacement. Abnormal shutdown or offline
+rollback can retain paths/receipts requiring operator inspection. The conventional
+glibc interpreter is managed declaratively and can conflict with another owner.
+Vendor processes move to `/mde`; systemd unit-only resource limits/accounting must
+not be advertised as complete sensor confinement.
+
+Disable/rebuild to stop activation. Mutable state/store outputs deliberately
+remain for review/rollback; offboarding, credential erasure and resource teardown
+are separate operator-controlled procedures. No automatic security-policy,
+behavior/network prevention or tamper-management change is made by this module.
 
 ## FAQ
 
-**Is this supported by Microsoft?** No. Neither this project nor unchanged
-binaries expand Microsoft's supported distribution list.
+**Supported by Microsoft?** No; use a supported host when contractual support or
+endpoint protection is required. Native-byte integrity does not expand support.
 
-**Can I rely on Defender protection?** Not on this evidence. Real-time
-interception failed; running and onboarded is insufficient.
+**Does local success mean protected?** No. It is one isolated test; sustained cloud
+EDR and Azure-resource correlation are not validated, nor are all kernels/policies.
 
-**Does the flake create my DCR or identities?** No; provision those separately.
+**Creates DCR/identity/roles?** No. No workspace key or broad guest role was needed
+for the tested association pipeline; requirements vary by destination.
 
-**Do I need workspace keys or broad guest roles?** Not in the tested identity
-pipeline. Use the precise current service requirements for your scenario.
+**May I publish images/caches?** Not on this repository's MIT licence. Vendor
+fetch/run/unpack/redistribution/cache terms require separate owner/vendor review.
 
-**Can I publish an image containing the agents?** Not based on this repository's
-MIT licence. Obtain a separate rights review for vendor binaries and images.
-
-**Why no binaries or cache?** Conservative licensing and provenance boundaries;
-consumers acquire the upstream software themselves.
-
-**Does a discovery PR upgrade production?** No. It may now propose package pins,
-release metadata and changelog entries, with new tuples marked not runtime tested;
-it never auto-merges, releases or deploys. Review the actual diff and evidence.
+**Does discovery upgrade production?** No. It proposes reviewed pins/changelog with
+new tuples not runtime tested; it never auto-merges, releases or deploys.

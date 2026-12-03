@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "publicationEnabled": false,
-  "publicationGate": "First real release requires the separately reviewed hardened monitor module import and explicit manager authorisation.",
+  "publicationGate": "First real release requires explicit owner instruction after reviewed hardened runtime import and green checks; import alone is not release authorisation.",
   "hashProvenance": "SHA256 computed by this project from vendor downloads; mirror agreement is not a publisher-authenticated signature.",
   "mdatpIndexes": [
     {"base": "https://packages.microsoft.com/ubuntu/24.04/prod/", "index": "https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/main/binary-amd64/Packages.gz"},
@@ -16,11 +16,17 @@
       "archiveUrl": "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip",
       "archiveSha256": "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e",
       "nestedPackageSha256": "54e4eb85ce02659e28b006cc2bbb5a02fadab8be872aadde7a0288e4e6716bd9",
-      "testedStatus": "Tested narrow Azure ingestion profile; unsupported NixOS",
-      "evidenceLevel": "Isolated live Azure runtime experiment, not full module lifecycle",
+      "testedStatus": "Passed narrow module lifecycle and CPU/memory/root-disk percentage/journal ingestion in one isolated Azure test; unsupported",
+      "evidenceLevel": "Isolated live module reboot, live DCR change, public version cycle, removal and missing-identity/association failures",
       "evidenceDate": "2026-12-03",
-      "limitations": ["Cold boot/module activation, live DCR changes, broader collectors and update/rollback are not yet established.", "No Microsoft endorsement or support; no native-byte, platform, integrity or licence-check bypass."],
-      "upgradeNotes": "Review the full source and DCR profile; keep a prior system generation and test ingestion and rollback separately. Mutable vendor state is not rolled back by Nix."
+      "runtimeEvidence": {
+        "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
+        "versionCycle": ["1.46.0-1610", "1.46.1-1628", "1.46.0-1610"],
+        "hostDisk": "Unchanged vendor collector through an external loader in host mount namespace; not FHS rootfs or a fabricated gauge",
+        "boundedRemoval": "Units/processes stopped and bounded closed destination queries returned no rows; mutable state retained"
+      },
+      "limitations": ["One isolated tested OS/kernel/profile only; arbitrary counters, all DCR schemas, fleet capacity and safe unattended upgrades are not established.", "Official extension still refuses NixOS with exit 51; no Microsoft support/endorsement or native-byte/platform/licence/integrity/tamper-check bypass."],
+      "upgradeNotes": "Review source subset and real DCR/identity. Keep a prior generation; repeat boot, live rule change, actual destination and rollback checks on your baseline. Mutable vendor state is not rolled back or erased by Nix."
     },
     "mdatp": {
       "upstreamVersion": "101.26101.0000",
@@ -28,11 +34,20 @@
       "packageIdentifier": "mdatp_101.26101.0000_amd64.deb",
       "archiveUrl": "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_101.26101.0000_amd64.deb",
       "archiveSha256": "f2f8e1507499c9c3d36ad7e6eea439eb2ffccd46e2f1c9f6486dd898c177cfe9",
-      "testedStatus": "Experimental: onboarding, licensing, definitions and on-demand scans worked; real-time interception failed twice",
-      "evidenceLevel": "Isolated live Azure experiment with failed host-protection checks",
+      "testedStatus": "Experimental native-host: local real-time interception and eBPF worked, including after full reboot; not a claim that the host is protected",
+      "evidenceLevel": "One isolated licensed/healthy native-host test: two distinct host EICAR downloads quarantined automatically before read/custom scan, second after reboot",
       "evidenceDate": "2026-12-03",
-      "limitations": ["eBPF did not initialise; no reliable real-time endpoint protection or Azure-resource correlation established.", "Use a supported operating system when protection or vendor support is required."],
-      "upgradeNotes": "Do not treat onboarding or an active daemon as protection. Review expiry/entitlement, onboarding privacy, kernel compatibility and effective interception before any operational use."
+      "runtimeEvidence": {
+        "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
+        "mode": "native-host; FHS missed host interception and is diagnostics only",
+        "prerequisites": ["normal libelf resolution", "actual host security.pam.package inode at vendor fixed discovery path"],
+        "ebpf": "Vendor-selected unchanged object attached successfully; no forced BPF object, fake kernel flags or security weakening",
+        "nativeIntegrity": "All 364 publisher-supplied MD5 entries matched original files; not publisher signature verification",
+        "cloudEDR": "Not validated: lastSeen did not advance; bounded hunting query empty; process stimulus had a fixture error",
+        "azureCorrelation": "Not validated; no Defender for Cloud linkage established"
+      },
+      "limitations": ["Local success is not sustained cloud EDR, Azure-resource correlation, lossless event coverage, vendor support or fleet protection assurance.", "Host-wide conventional glibc interpreter, read-only vendor bind and actual-host PAM alias are explicit opt-ins; no authentication-policy substitution. Startup warnings/transient unhealthy states remain.", "FHS mode cannot provide host real-time protection. Vendor processes move to /mde; unit-only resource accounting/limits are not complete."],
+      "upgradeNotes": "Review entitlement/expiry, private onboarding, host-wide ABI ownership and real kernel compatibility. Observe bounded readiness and actual interception separately from cloud freshness/correlation; repeat after boot and upgrades. Normal stop cleans only owned aliases; inspect retained state after abnormal shutdown or rollback. Use a supported host when protection or vendor support is required."
     }
   }
 }

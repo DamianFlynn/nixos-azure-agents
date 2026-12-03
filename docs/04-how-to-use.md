@@ -26,8 +26,9 @@ requires deliberate review when updating the lock.
 Release notes include every upstream version/package identifier, project-computed
 archive hash, baseline and evidence level/date. Read those levels: green packaging,
 VM and anonymous evaluation checks do not prove cloud lifecycle or protection;
-old runtime evidence is not silently inherited by a new upstream version. Defender
-real-time interception remains failed/unproven. Following your own nixpkgs means
+old runtime evidence is not silently inherited by a new upstream version. Local
+Defender interception/eBPF passed in one isolated native-host test including after
+reboot; cloud EDR freshness and Azure correlation are not validated. Following your own nixpkgs means
 your baseline can differ from the release's recorded one; retest it.
 
 ## Prepare Azure resources (outside this flake)
@@ -35,7 +36,7 @@ your baseline can differ from the release's recorded one; retest it.
 You need a consumer-owned Log Analytics workspace, a Linux DCR selecting the
 intended data sources/destination, and a DCR association to the **actual VM**.
 Provide a DCE where your network/DCR design requires one. Assign the selected
-UAMI to that VM. Allow outbound HTTPS and access to Azure instance metadata;
+UAMI to that VM, or enable its system-assigned identity and leave both selectors empty/null. Allow outbound HTTPS and access to Azure instance metadata;
 private networking also needs correct DNS and endpoint routing. Obtain real
 resource identifiers through your own authorised deployment, never from examples.
 
@@ -53,17 +54,24 @@ Use the README flake snippet. `monitor.enable = true` requires
 `managedIdentityClientIdFile`, an absolute runtime string pathname outside
 `/nix/store`, whose file contains only the assigned UAMI's public client UUID.
 Alternatively set `managedIdentityClientId` to the actual public UUID (not a token).
-The module does not provision this file or assign the identity for you.
+Null file plus empty selector uses a genuinely enabled system identity. The module
+does not provision the file/identity or grant roles. `monitor.sources` selects a
+local subset of CPU/memory/root-disk percentage/journal; `journalFacilities` is
+separate and does not override native DCR filtering. Unsupported mappings refuse.
 
 Check the evaluated configuration, deploy to a disposable Azure VM, and observe
 all units and actual destination data. Retain the prior system generation.
-A successful rebuild or an active service is not an ingestion proof. Cold-boot
-lifecycle is still a validation gap, not an already-supported deployment promise.
+A successful rebuild or active service is not ingestion proof. One isolated module
+reboot, live DCR change, public version cycle and removal/negative-case matrix
+passed on 2026-12-03, not every baseline or unattended-safe deployment. Physical
+root disk uses unchanged Telegraf through an external host loader; review
+[its namespace implications](adrs/0005-monitor-host-disk-collector.md).
 
 ## Preinstalled, runtime-disabled image integration
 
 `monitor.installRuntimeSupport = true` installs units with boot activation
-removed when `enable` is false. It still embeds unfree software; image
+removed when `enable` is false; `acknowledgeUnsupported=true` is still required.
+It still embeds unfree software; image
 redistribution needs separate rights review. A host-specific controller must
 validate runtime consent, identity, start/stop ordering and persistence.
 This flake does not read VM tags or provide that controller.
@@ -82,7 +90,15 @@ and identities, reconcile a changed/removed tag, and keep the baseline image's
 nixpkgs unchanged. Its integration remains unmerged; the tags do not establish
 production readiness of this module.
 
-## Defender experiments only
+## Defender native-host experiments only
+
+`defender.runtime="native-host"` is the recommended experimental default, with
+`packages.mdatp` / `.mdatp-native`. Review the host-wide conventional interpreter,
+read-only vendor bind and actual-host PAM alias in [ADR 0006](adrs/0006-defender-native-host.md).
+Normal libelf resolution and real host PAM discovery were the concrete eBPF
+prerequisites; no fake kernel flags or security weakening was used. A conflicting
+loader or foreign path is not overwritten. `runtime="fhs-diagnostic"` selects the
+separate diagnostic package and cannot provide host real-time protection.
 
 Only enable `services.azureAgents.defender` with explicit unsupported consent
 and your own valid entitlement. Provision `onboardingFile` as a root-only runtime
@@ -91,7 +107,12 @@ it to the vendor runtime path at service start. Never inline onboarding data,
 commit it, or use a Nix path value that gets copied into the store.
 
 Validate onboarding, licensing, definitions, scans and real-time interception
-**separately**. The first four do not prove the fifth. Last testing failed
-real-time interception and eBPF initialisation twice; use a supported host when
-actual endpoint protection is required. Do not defeat vendor tamper or platform
-checks to make a health result pass.
+**separately**, then validate sustained cloud EDR/Azure correlation separately again.
+The first four do not prove interception. In one isolated native-host test on
+2026-12-03 two distinct host EICAR downloads were quarantined automatically, the
+second after reboot, with healthy/licensed eBPF; cloud lastSeen/hunting/correlation
+did not establish an end-to-end pass. Local success does not mean protected.
+Use a supported host when protection or vendor support is required; never defeat
+native tamper/platform/licence checks or repeat malware until it appears to pass.
+Normal stop removes only owned layout aliases; abnormal shutdown/rollback can
+retain paths/receipts and mutable state that need ownership inspection.

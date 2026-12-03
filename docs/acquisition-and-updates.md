@@ -52,8 +52,10 @@ local tests use independently reconstructed synthetic fixtures.
 
 Review expiry, terms/notices, native integrity, inventory/hooks and evidence for
 cold boot, DCR changes, upgrades, rollback and effective protection. Builds and
-on-demand scans do not establish Defender real-time interception; last live tests
-failed. Versioned source releases require a separate maintainer dispatch and all
+on-demand scans do not establish Defender real-time interception. One isolated
+native-host test passed local interception/eBPF including reboot; cloud EDR
+freshness and Azure correlation are not validated, and new tuples do not inherit
+that runtime pass. FHS remains diagnostics only. Versioned source releases require a separate maintainer dispatch and all
 [release gates](08-maintenance.md); discovery never grants release authority.
 
 If anonymous public-channel evidence is unavailable or inconsistent, stop the

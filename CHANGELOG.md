@@ -18,8 +18,9 @@ agents remain under their vendor terms. Every agent tag pins the whole flake.
 - Manual per-agent source-release preparation with exact upstream/package versions,
   monotonic packaging revisions, green-main CI, unused immutable tags and fresh
   dual-source archive hash verification; source notes and JSON manifest only.
-- First real publication remains disabled pending the hardened Monitor module
-  import and explicit manager authorisation; dry-run previews create no tag.
+- Hardened Monitor/native Defender runtime sources and offline tests are now
+  included. First real publication remains disabled pending explicit manager
+  authorisation after green review; import and dry runs create no release/tag.
 
 ## azure-monitor-agent
 
@@ -28,30 +29,48 @@ agents remain under their vendor terms. Every agent tag pins the whole flake.
 #### Added
 - Source-only packaging of unchanged AMA extension archive 1.46.1 containing
   native package `azuremonitoragent_1.46.1-1628_x86_64.deb`.
-- Independent FHS launcher and explicit default-off NixOS integration, real VM
-  identity selection and narrow DCR-to-CPU/journal collector generation.
-- Native-byte, evaluation, collector, discovery and Linux/KVM VM checks.
+- Independent FHS core/launcher and explicit default-off NixOS integration,
+  real system/UAMI identity preflight and narrow CPU/memory/root-disk percentage
+  gauges plus journal collection; bounded association failure, drift receipts and
+  DCR refresh without blanket CoreAgent restart.
+- Unchanged vendor Telegraf runs through an external loader in the host mount
+  namespace for physical-root disk accounting, not an FHS synthetic root.
+- Native-byte, evaluation, collector, discovery and offline Linux/KVM checks.
 
 #### Status and upgrade notes
-- Isolated Azure testing on 2026-12-03 produced truthful NixOS Heartbeat, real CPU
-  Perf and user/daemon Syslog ingestion. This is not a full declarative lifecycle pass.
-- Cold boot, live DCR change, broader collectors and update/rollback remain unproven.
-- Review identity/DCR prerequisites and vendor terms; retain a prior generation,
-  validate destination data and separately test mutable-state rollback.
+- One isolated NixOS 26.05 / Linux 6.18.63 x86_64 Azure test on 2026-12-03 passed
+  full module reboot, actual Heartbeat/CPU/memory/root-disk/journal ingestion,
+  live DCR change, public 1.46.0-1610 ↔ 1.46.1-1628 cycle, removal and genuine
+  missing-identity/association failures. The manager also confirmed both versions'
+  real NixOS heartbeats; no estate evidence is included here.
+- Not every DCR/counter, kernel, network, fleet capacity or unattended upgrade is
+  validated. Removal retains mutable state/store paths; it is not offboarding.
+- Review identity/DCR prerequisites and terms; preserve a prior generation and
+  repeat actual ingestion and mutable-state rollback checks on your baseline.
 
 ## mdatp
 
 ### mdatp-101.26101.0000-r1
 
 #### Added
-- Source-only unchanged Defender native package with FHS wrappers and separately
-  opted-in NixOS service; private onboarding is a root-only runtime input.
-- Native-byte, default-off evaluation and mock-onboarding VM checks.
+- Recommended experimental native-host mode, separate from FHS diagnostics-only
+  mode, with unchanged native bytes and explicitly acknowledged host-wide ABI
+  layout: conventional glibc interpreter, read-only vendor bind and actual-host
+  PAM library alias; normal libelf dependency, no PAM implementation substitute.
+- Root-only runtime onboarding, default-off mode evaluation, native library/byte
+  checks and offline synthetic layout ownership/drift/cleanup VM tests.
 
 #### Status and upgrade notes
-- Isolated testing on 2026-12-03 established onboarding/licensing, definition
-  updates and on-demand scans, **not** reliable protection.
-- Real-time interception failed twice; eBPF did not initialise. No effective
-  host protection or Azure-resource correlation is established.
-- Review entitlement/expiry, kernel compatibility and effective interception.
-  Use a supported host when endpoint protection or vendor support is required.
+- In one isolated NixOS 26.05 / Linux 6.18.63 x86_64 Azure test on 2026-12-03,
+  native-host mode automatically quarantined two distinct host EICAR downloads
+  before read/custom scan, the second after full reboot; licensed/healthy with
+  vendor-selected unchanged eBPF object. All 364 original MD5 entries matched.
+- **Cloud EDR freshness and Azure-resource correlation are not validated:**
+  lastSeen did not advance, a bounded hunting query returned nothing and the
+  process stimulus had a fixture error; no Defender for Cloud linkage established.
+- Earlier FHS host-interception failures remain evidence against that mode; it is
+  diagnostics only. Local native success does not mean the host is protected.
+- Review host-wide loader/PAM ownership, entitlement/expiry, startup warnings,
+  kernel compatibility, real interception and cloud reporting separately. Normal
+  stop removes only owned aliases; rollback/abnormal shutdown needs inspection.
+  Use a supported host when protection or vendor support is required.
