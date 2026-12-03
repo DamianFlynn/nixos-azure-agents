@@ -1,91 +1,83 @@
-# Unofficial Azure agents for NixOS
+# Azure agents for NixOS — unofficial community project
 
-**Independent community experiment. Not Microsoft-supported, endorsed or affiliated.
-NixOS is not a supported distribution for these agents. Do not rely on this
-Defender package for host protection.** Maintained in a personal capacity; Microsoft
-MVP status does not confer product endorsement or a support contract.
+> **Community-maintained by [Damian Flynn](https://github.com/DamianFlynn).
+> Not supported or endorsed by Microsoft. NixOS is not a vendor-supported platform
+> for these agents. Defender real-time protection is not working in the last test.**
 
-| Agent | Status and evidence (last isolated test: 2026-12-03) |
+Independent Nix packages and opt-in NixOS modules for Azure Monitor Agent and an
+experimental Defender for Endpoint sensor. Recipes fetch vendor software at build
+time, preserve its native bytes, and supply independent runtime integration;
+this repository distributes no vendor binaries and offers no binary cache.
+
+![Line illustration of servers connected through an open package to an abstract cloud](docs/assets/hero.png)
+*Independent packaging and runtime connections — not certification or endorsement.*
+
+## Status: read before enabling
+
+| Agent | Evidence and limits (last completed Azure test: 2026-12-03) |
 |---|---|
-| Azure Monitor Agent 1.46.1 / DEB 1.46.1-1628 | Works for NixOS-identifying Heartbeat, real CPU Perf and user/daemon Syslog ingestion in an isolated Azure test. Narrow collector profile, not full AMA parity. Full declarative cold boot, live DCR changes and update/rollback matrix not yet proven. |
-| Defender for Endpoint 101.26101.0000 | **Experimental.** Onboards/licenses, loads engine, updates definitions and detects EICAR by on-demand scan. Host real-time interception failed twice despite healthy/enabled reports; eBPF did not initialise. No reliable protection or Azure-resource correlation claim. |
+| **Monitor** — AMA 1.46.1 / DEB 1.46.1-1628 | **Works for the tested profile:** truthful NixOS Heartbeat, real CPU Perf and user/daemon Syslog ingestion in an isolated Azure runtime test; vendor bytes unchanged. Full declarative cold boot, live DCR change, broader collectors and update/rollback are not yet covered. |
+| **Defender** — MDE 101.26101.0000 | **Experimental:** onboards/licenses, updates definitions and scans on demand. **Host real-time interception failed twice; eBPF did not initialise.** A second investigation is in progress, not a protection pass. |
 
-## What this does (and does not do)
+Both agents default **off**. No release is tagged. See [status and limitations](docs/06-operations.md).
 
-Fetches Microsoft's packages by pinned version/hash, preserves native bytes and
-notices, and supplies FHS launchers plus independent NixOS units/configuration.
-**We do not run the AMA extension installer.** Its official wrapper rejects NixOS
-with code 51. These are separately implemented independent launchers, not a port
-that tricks that installer into succeeding. Actual `/etc/os-release` and kernel
-identity remain NixOS. Native licence, integrity, activation, tamper and platform
-checks stay intact; stop on a refusal, never patch it out.
+## Quick start
 
-No vendor executables are in Git. No binary cache or release assets are offered.
-Payloads are **unfree**; fetch recipes do not grant rights to redistribute binaries
-or agent-bearing images. See [licensing](docs/licensing.md), the
-[implementation plan](docs/plan.md), and [contributing](CONTRIBUTING.md).
-
-## Flake interface (x86_64-linux only)
-
-Packages: `azure-monitor-agent`, `ama-payload`, `mdatp`, `mdatp-payload`.
-Modules: `monitor`, `defender`, `default` (aliases of one shared option definition;
-import just one). Overlay: `overlays.default`. Checks include byte manifests,
-module evaluation, collector tests and a no-Azure NixOS VM with a mock sensor.
-Allow unfree explicitly in the consuming system and have applicable entitlements.
+On an existing **x86_64-linux NixOS** host, add to its flake:
 
 ```nix
-# Add this repo as a pinned flake input and make its nixpkgs follow yours.
-imports = [ inputs.azure-agents.nixosModules.default ];
-nixpkgs.config.allowUnfree = true;
-services.azureAgents.monitor = {
-  enable = true;
-  acknowledgeUnsupported = true;
-  # The real public client UUID of an identity assigned to this VM:
-  managedIdentityClientIdFile = "/run/azure-agents/identity-client-id";
+inputs.azure-agents = {
+  url = "github:DamianFlynn/nixos-azure-agents";
+  inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-Both agents default **off**. A host/operator creates the public identity file at
-runtime, associates a real Linux DCR and supplies outbound connectivity. No
-workspace shared key is used. Current collector supports `% Processor Time`
-only, and forwards user/daemon journal entries to the actual DCR-cache listener;
-unsupported counter mappings fail rather than manufacture telemetry. IMDS-derived
-resource tags describe the real VM. Retained service names contain `-spike` to
-make their experimental heritage explicit; these are not stable unit APIs.
+Include the input in your `outputs` arguments, then add to that host's modules:
 
-Defender needs separate server entitlement, tenant onboarding and privileged
-telemetry consent. Optional `services.azureAgents.defender.onboardingFile` is a
-**string absolute runtime path**, outside `/nix/store`, to root-only onboarding
-JSON supplied by an operator/secret manager. Never use a Nix path, inline JSON,
-flake argument, tag value or `environment.etc.*.text` for secrets. The module
-copies it to the vendor path with 0600 permissions before startup. It does not
-fetch or execute onboarding scripts, enable a paid cloud plan, or offboard you.
+```nix
+inputs.azure-agents.nixosModules.default
+({ ... }: {
+  nixpkgs.config.allowUnfree = true; # review vendor terms and your entitlement
+  services.azureAgents.monitor = {
+    enable = true;
+    acknowledgeUnsupported = true;
+    managedIdentityClientIdFile = "/run/azure-agents/identity-client-id";
+  };
+})
+```
 
-## Validation and support
+Lock the input with `nix flake lock`. Before activation, your runtime provisioning
+must create that file with the real public client UUID of an identity assigned
+to the VM, and you must supply the Azure resources and associations described in
+the [consumer guide](docs/04-how-to-use.md). This is not a standalone copy/paste
+Azure deployment. Never put tokens or onboarding material in the Nix store.
 
-On Linux: `nix flake check -L` and
-`nix build .#azure-monitor-agent .#mdatp --no-link -L`. CI uses hosted Linux/KVM,
-no Azure credentials and no real onboarding. Mock VM success is **not** sensor
-coverage or cloud-ingestion evidence. The inherited Azure evidence was a bounded
-runtime test, not a declaration that these newly packaged modules have passed
-cold-boot or long-term production tests.
+## Architecture at a glance
 
-No SLA, security certification or incident-response service. Use a vendor-supported
-OS when supported monitoring or certified endpoint protection is mandatory.
-Report reproducible packaging bugs as issues with synthetic/redacted evidence;
-never upload onboarding files, tokens, resource identities or vendor payloads.
-For security-sensitive reports use GitHub's private vulnerability reporting if
-enabled; otherwise contact the repository owner privately before filing details.
-Do not treat this experimental repository as the vendor's security-report channel.
+```mermaid
+flowchart LR
+  Vendor[Microsoft HTTPS distribution] -->|pinned fetch| Recipe[Nix recipes]
+  Recipe -->|unchanged native bytes| FHS[FHS runtime]
+  Module[Default-off NixOS module] -->|explicit opt-in| FHS
+  FHS -->|real identity and DCR configuration| Azure[Azure services]
+```
 
-Weekly [anonymous publisher-manifest discovery](docs/acquisition-and-updates.md)
-compares three manifests and streams the newest explicitly listed AMA archive
-from two listed mirrors, opening a human-review PR on changed findings. Archive
-hashes are **computed by us at discovery time, not publisher-authenticated**
-(trust on first use); the manifests contain no archive hash/signature. Unlisted
-versions are never fetched/selected, even if a cached archive is public. Updates
-still require human provenance/licence review, inventory comparison and licensed
-Azure/runtime tests; MDE versions expire. A discovery PR is a review prompt, not
-an automatic binary update. No release is tagged yet. See the
-plan for honest maintenance estimates, two-update-cycle release gate, integration
-design and open Microsoft questions. Publication is the owner's decision.
+The official AMA installer refuses NixOS; this project **does not run or patch
+that installer**. It uses an independent launcher with truthful OS identity.
+Native licence, integrity, activation, tamper and platform checks remain intact.
+Discovery hashes are **computed by this project, not publisher-authenticated**.
+Read [how it works](docs/02-concepts.md) and [licensing](docs/licensing.md).
+
+## Documentation
+
+[Documentation index](docs/00-index.md) · [Getting started](docs/01-getting-started.md)
+· [Concepts](docs/02-concepts.md) · [Architecture](docs/03-architecture.md)
+· [Consumer how-to](docs/04-how-to-use.md) · [Reference](docs/05-reference.md)
+· [Operations](docs/06-operations.md) · [Contributing](CONTRIBUTING.md)
+· [Security](SECURITY.md) · [Decisions](docs/adrs/00-index.md)
+· [Changelog](CHANGELOG.md) · [Questions for Microsoft](docs/09-microsoft-questions.md)
+
+[MIT](LICENSE) covers this project's original code; vendor software remains under
+its own terms. Users are responsible for entitlement and compliance. No support
+SLA or reliable Defender protection is promised; use a vendor-supported platform
+when contractual support or certified endpoint protection is required.

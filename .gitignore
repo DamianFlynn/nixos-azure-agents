@@ -1,4 +1,45 @@
+# Python and local environments
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Nix and generated build output
 result
 result-*
+.direnv/
+build/
+dist/
+target/
+node_modules/
+*.egg-info/
+
+# Vendor packages, native outputs and images (illustrations are allowed)
+*.deb
+*.rpm
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.o
+*.a
+*.qcow2
+*.vhd
+*.vhdx
+*.iso
+
+# Runtime material must never be source
+.env
+.env.*
+*.pem
+*.key
+*.log
+.DS_Store

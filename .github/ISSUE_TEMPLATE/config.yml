@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private vulnerability reporting
+    url: https://github.com/DamianFlynn/nixos-azure-agents/security/advisories/new
+    about: Do not disclose vulnerabilities or secrets in public issues.
+  - name: Support boundaries and troubleshooting
+    url: https://github.com/DamianFlynn/nixos-azure-agents/blob/main/SUPPORT.md
+    about: Community help only; no Microsoft support or SLA.

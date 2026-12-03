@@ -15,8 +15,9 @@ Other architectures need independently acquired hashes and runtime evidence.
 
 ## Baseline and second import
 
-Initial source reviewed at image-factory spike commit
-`7b8cff4b8c16a34a3bfbf766bf2d8905b2280dbc`. Import only packaging, module and
+Initial source was reviewed in a separate isolated image-building experiment.
+Its private history is not a public dependency or an accessible evidence link.
+Import only packaging, module and
 independent runtime helpers; never copy private reports, estate fixtures or
 control-plane scripts. Remove the private host-name assertion from the collector.
 Round 2 is concurrent: perform a second, separately reviewed import of module
@@ -115,7 +116,8 @@ identifiers/secrets, no binary uploads, transparent limitations and review.
 
 ## Image integration and access
 
-Separate draft image-factory branch from main; rebase after image 0.1.12 lands.
+Use a separate draft image-consumer branch; do not merge it as part of this
+source-only packaging work. Preserve that consumer's existing baseline.
 Add pinned flake input following the image nixpkgs, import modules default-off.
 Design tag bootstrap with `dn-ama-enable`, `dn-ama-acknowledge-unsupported`,
 `dn-ama-identity-client-id`; every boot reads IMDS, validates exact booleans/UUID,

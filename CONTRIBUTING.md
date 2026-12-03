@@ -1,25 +1,21 @@
-# Contributing to an unofficial experiment
+# Contributing
 
-No Microsoft support or endorsement. Both agents default off; Defender is not a
-working host-protection solution here. Preserve every native licence, integrity,
-activation, tamper and platform check and truthful OS identity. Stop on refusals.
+This is an unsupported community experiment maintained by Damian Flynn, not a
+Microsoft product or support channel. Contributions must preserve truthful
+status, native bytes, licence boundaries and explicit default-off activation.
+Read the [contribution guide](docs/07-contributing.md) before opening a PR.
 
-Open small reviewed PRs with synthetic fixtures, provenance/version/hash evidence,
-licence and notice review, reproducible tests and explicit evidence boundaries.
-Never commit secrets, onboarding material, estate identifiers, addresses, vendor
-binaries, closures or private logs. No cache/artifact upload of vendor outputs.
+- Use small, reviewable branches and pull requests; no direct pushes to `main`.
+- Include tests, a changelog entry and documentation. Record lasting design
+  changes in an ADR. Never change an existing ADR's historical decision silently.
+- No vendor archives, binaries, caches, live credentials, onboarding files,
+  diagnostic bundles or real estate data in commits, fixtures, PRs or issues.
+- No distro spoofing, licence/tamper/integrity bypasses or invented success claims.
+- Report vulnerabilities through [SECURITY.md](SECURITY.md), not public issues.
+- Follow the [code of conduct](CODE_OF_CONDUCT.md). No CLA or licence-rights
+  transfer is requested; submit only material you are authorised to contribute
+  under the repository's MIT licence. Vendor terms remain separate.
 
-Run `nix flake check -L` and package builds on Linux. VM tests use mocks/no Azure.
-Cloud tests require separate owner approval, entitlement and budget; never deploy
-from a contribution or CI workflow. Provide redacted ingestion/feature-specific
-results rather than a screenshot of healthy=true. MDE requires actual real-time,
-eBPF/fanotify, update, expiry, reboot and rollback checks before protection claims.
-
-Version updates: obtain the authoritative source (AMA publisher manifest, not URL
-substitution); verify publisher signatures where available and independent hashes;
-diff full inventories, hooks/units/dependencies/notices; test builds, module
-activation, cold/reboot lifecycle, live DCR change and update/rollback. Keep two
-repeatable upstream update cycles as a release gate. Never merge a bot discovery
-PR as if it were a validated package update. See docs/plan.md for maintenance load
-and open Microsoft questions. No support SLA, guaranteed review time or release
-cadence; stale or expiring versions must be prominently reported, not hidden.
+Use [issues](https://github.com/DamianFlynn/nixos-azure-agents/issues) for sanitised
+bugs and feature proposals. There is no support SLA and no guarantee of review
+or compatibility with future native agents.

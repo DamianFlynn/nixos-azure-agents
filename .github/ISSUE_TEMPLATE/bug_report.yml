@@ -1,0 +1,24 @@
+name: Sanitised bug report
+description: Report a reproducible community packaging or runtime bug
+body:
+  - type: markdown
+    attributes:
+      value: "Unsupported community project. For vulnerabilities use SECURITY.md, not this public form. Never include tokens, onboarding files, customer/tenant/host identifiers or diagnostic bundles."
+  - type: input
+    id: revision
+    attributes:
+      label: Commit revision and NixOS/kernel version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal synthetic reproduction
+      description: Explain opt-in, expected and actual behaviour without private configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitised evidence and checks
+      description: Distinguish build tests, ingestion, lifecycle and actual protection. Defender real-time interception currently fails.

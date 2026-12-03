@@ -9,13 +9,12 @@ SHA256 `ceaedd72c9320374073763e2586d03a39231cf028f7c7a89942c567731e8c370`,
 76 published versions, newest `1.46.1` at observation time. No Azure credentials,
 VM or subscription API is needed to poll these URLs once they are known.
 
-Evidence source revision:
-`652b2f1b38dc88b5cdf72914681d3ca7ce50842d` (image-factory spike), with
-`VERSION-FEED.md` recording the channel distinction and preserved transport bytes. Reviewed round-2 files: `feed-reference-readback`,
-`feed-anonymous-probe`, `feed-mirror-probes`, `feed-manifest-summary`,
-`feed-arm-versions`, `feed-arm-version-detail` (JSON) and `publisher-manifest.xml`.
-Private reference readback/ARM IDs/goal state are not copied into this repository.
-The reduced fixture is independently reconstructed from public schema/entries.
+The initial observations came from a separately reviewed isolated experiment;
+its private history is not required or linked as public evidence here. Private
+reference readback, ARM identifiers and goal state are not copied into this
+repository. The reduced fixture is independently reconstructed from public
+schema/entries. The discovery script, tests and observed metadata in this
+repository expose the reproducible public-channel procedure and its trust limits.
 
 `tools/ama-publisher-manifests.json` contains the exact three observed public
 publisher URLs, not a naming formula. Review confirmed HTTPS, no user/password,
