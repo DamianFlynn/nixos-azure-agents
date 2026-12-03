@@ -1,0 +1,52 @@
+name: Anonymous published-tag consumer
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published source tag to evaluate without credentials
+        type: choice
+        required: true
+        options:
+          - azure-monitor-agent-1.46.1-1628-r1
+          - mdatp-101.26101.0000-r1
+      expected-source:
+        description: Exact reviewed commit the immutable tag must resolve to
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
+        with:
+          github_access_token: ''
+      - name: Evaluate exact public tag, default-off and followed nixpkgs
+        env:
+          SOURCE_TAG: ${{ inputs.tag }}
+          EXPECTED_SOURCE: ${{ inputs.expected-source }}
+          GH_TOKEN: ''
+          GITHUB_TOKEN: ''
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          NIX_CONFIG: |
+            access-tokens =
+            netrc-file = /dev/null
+        run: |
+          set -euo pipefail
+          python3 -c 'import os,re; assert os.environ["SOURCE_TAG"] in ["azure-monitor-agent-1.46.1-1628-r1", "mdatp-101.26101.0000-r1"]; assert re.fullmatch("[0-9a-f]{40}", os.environ["EXPECTED_SOURCE"])'
+          mkdir "$RUNNER_TEMP/tag-consumer"
+          cp tests/consumer-flake.nix "$RUNNER_TEMP/tag-consumer/flake.nix"
+          cd "$RUNNER_TEMP/tag-consumer"
+          nix flake lock --override-input azure-agents "github:DamianFlynn/nixos-azure-agents/$SOURCE_TAG"
+          cp flake.lock "$RUNNER_TEMP/tag-consumer-lock-before.json"
+          nix eval --raw .#nixosConfigurations.consumer.config.system.build.toplevel.drvPath --no-write-lock-file
+          test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.monitor.enable --no-write-lock-file)" = false
+          test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.defender.enable --no-write-lock-file)" = false
+          cmp flake.lock "$RUNNER_TEMP/tag-consumer-lock-before.json"
+          python3 -c 'import json,os; d=json.load(open("flake.lock")); n=d["nodes"]["azure-agents"]; assert n["inputs"]["nixpkgs"] == ["nixpkgs"]; assert n["original"]["ref"] == os.environ["SOURCE_TAG"]; assert n["locked"]["rev"] == os.environ["EXPECTED_SOURCE"]; print("Anonymous published-tag consumer node:", json.dumps(n, sort_keys=True))'

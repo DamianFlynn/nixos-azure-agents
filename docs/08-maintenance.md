@@ -64,12 +64,14 @@ publication gate and dry-run status. Run separately for the other agent to previ
 its notes. Preflight requires successful source, package/VM and anonymous consumer
 jobs on this exact main commit, not an earlier green commit or a failed rerun.
 
-Real publication is additionally disabled in `release/agents.json`. The first real
-release still needs explicit manager authority after reviewed hardened runtime
-import and green checks; the runtime sources are included, but inclusion alone is
-not authorisation. Enabling that gate is a reviewed source change, not a
-workflow input bypass. This document and a successful dry run are not authorisation
-to create the first tag.
+Real publication is additionally controlled by `publicationEnabled` in
+`release/agents.json`, normally false. A temporary true value requires a reviewed
+source change and explicit owner authority for the exact prepared tags; this is
+not a workflow-input bypass. Close the gate after those authorised cuts and their
+verification. Hardened runtime import and successful dry runs alone do not grant
+publication authority. For the first pair, owner authority covers only Monitor
+`azure-monitor-agent-1.46.1-1628-r1` followed by `mdatp-101.26101.0000-r1`.
+Fresh exact-main CI and both dry runs are required after the enabling PR merges.
 
 Before either preview or publication, all three AMA manifests must agree and the
 pinned extension must still be listed in `Plugins`, never `InternalPlugins`.
