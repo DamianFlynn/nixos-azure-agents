@@ -21,11 +21,18 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_discovery.py -v
       - name: Compare three manifests and hash newest listed archive from two mirrors
         run: python3 tools/discover-upstream.py
+      - name: Propose package pins, release metadata and per-agent changelog
+        run: python3 tools/propose-update.py
       - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         if: github.ref == 'refs/heads/main'
         with:
           branch: automation/upstream-review
-          title: 'Review newly listed upstream agent version/source metadata'
-          commit-message: 'docs: record upstream version discovery for review'
+          title: 'Review upstream agent package and next-release proposal'
+          commit-message: 'chore: propose reviewed upstream agent pins and release entries'
           body-path: ${{ runner.temp }}/upstream-review.md
-          add-paths: docs/upstream-observed.json
+          add-paths: |
+            docs/upstream-observed.json
+            pkgs/azure-monitor-agent.nix
+            pkgs/mdatp.nix
+            release/agents.json
+            CHANGELOG.md

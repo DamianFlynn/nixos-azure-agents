@@ -1,6 +1,6 @@
 # 0003 — Human-reviewed public-channel discovery
 
-- Status: Accepted
+- Status: Superseded in part by [0004](0004-upstream-versioned-source-releases.md): discovery may propose pins/changelog; human adoption and TOFU boundaries remain.
 - Date: 2026-12-03
 - Decision owner: Damian Flynn
 

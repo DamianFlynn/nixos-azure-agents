@@ -1,5 +1,35 @@
 # 04 — Consumer how-to
 
+## Pin a source release or commit
+
+When an authorised release exists, its per-agent tag preserves the exact native
+upstream version plus this project's packaging revision, for example
+`azure-monitor-agent-1.46.1-1628-r1` or `mdatp-101.26101.0000-r1`. These examples
+are a naming policy, not an assertion that those tags have been published.
+AMA notes also show extension version 1.46.1 separately. Every tag names the
+**whole flake**, including the other agent at the versions shown in its manifest.
+
+```nix
+# Use an actually published tag, or replace it with a reviewed full commit SHA.
+inputs.azure-agents.url = "github:DamianFlynn/nixos-azure-agents/azure-monitor-agent-1.46.1-1628-r1";
+inputs.azure-agents.inputs.nixpkgs.follows = "nixpkgs";
+```
+
+Find actual tags and source notes on the
+[Releases page](https://github.com/DamianFlynn/nixos-azure-agents/releases), compare
+[the changelog](../CHANGELOG.md), and use GitHub's **Watch → Custom → Releases**
+notifications. Verify the resolved tag/commit in your committed lock file. Tags
+are immutable policy points; a full commit pin is also exact and is the current
+choice while no release exists. A moving main URL still locks to a commit but
+requires deliberate review when updating the lock.
+
+Release notes include every upstream version/package identifier, project-computed
+archive hash, baseline and evidence level/date. Read those levels: green packaging,
+VM and anonymous evaluation checks do not prove cloud lifecycle or protection;
+old runtime evidence is not silently inherited by a new upstream version. Defender
+real-time interception remains failed/unproven. Following your own nixpkgs means
+your baseline can differ from the release's recorded one; retest it.
+
 ## Prepare Azure resources (outside this flake)
 
 You need a consumer-owned Log Analytics workspace, a Linux DCR selecting the

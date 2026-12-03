@@ -20,6 +20,8 @@ jobs:
           python3 tests/test_collectors.py runtime/generate-collectors.py
           python3 -m unittest discover -s tests -p test_discovery.py -v
           python3 -m unittest discover -s tests -p test_source_tree.py -v
+          python3 -m unittest discover -s tests -p test_release.py -v
+          python3 tools/release.py validate
           python3 tools/check-source-tree.py --history HEAD
           python3 tools/check-doc-links.py
       - name: Gitleaks full fetched history (redacted, no report upload)
@@ -40,6 +42,12 @@ jobs:
       - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
         with:
           github_access_token: ''
+      - name: Match evaluated Nix package version attributes to release metadata
+        run: |
+          for agent in azure-monitor-agent mdatp; do
+            actual=$(nix eval --raw ".#packages.x86_64-linux.$agent.version")
+            AGENT="$agent" ACTUAL_VERSION="$actual" python3 -c 'import json,os; d=json.load(open("release/agents.json")); assert os.environ["ACTUAL_VERSION"] == d["agents"][os.environ["AGENT"]]["upstreamVersion"]'
+          done
       - name: Evaluate a consumer from the public URL without credentials
         env:
           SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}

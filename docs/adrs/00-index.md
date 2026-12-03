@@ -8,7 +8,8 @@ number new records sequentially, and supersede rather than silently rewriting.
 |---|---|---|
 | [0001](0001-independent-unchanged-runtime.md) | Accepted | Independent runtime, truthful identity and unchanged native bytes |
 | [0002](0002-explicit-experimental-boundaries.md) | Accepted | Default-off activation and separate evidence boundaries |
-| [0003](0003-human-reviewed-discovery.md) | Accepted | Public multi-mirror observation and human-only adoption |
+| [0003](0003-human-reviewed-discovery.md) | Partly superseded by 0004 | Public multi-mirror observation and human-only adoption |
+| [0004](0004-upstream-versioned-source-releases.md) | Accepted | Upstream-native per-agent source tags, packaging revisions and manual publication |
 
 Architecture is described using a compact [arc42-style guide](../03-architecture.md).
 Historical implementation sequencing remains in [the plan](../plan.md).

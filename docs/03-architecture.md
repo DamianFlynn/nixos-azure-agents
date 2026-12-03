@@ -95,7 +95,8 @@ observations never silently move production pins.
 ## 9. Architecture decisions
 
 [ADR index](adrs/00-index.md): independent launcher, byte preservation, explicit
-unsupported opt-in, metadata-only discovery, and evidence boundaries.
+unsupported opt-in, human-reviewed discovery/pin proposals, upstream-versioned
+source releases, and evidence boundaries.
 
 ## 10. Quality requirements and evidence
 
