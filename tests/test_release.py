@@ -168,6 +168,7 @@ class ReleaseTests(unittest.TestCase):
         item = m['agents']['mdatp']
         self.assertEqual(item['packagingRevision'], 1)
         self.assertIn('Not runtime tested', item['testedStatus'])
+        self.assertTrue(item['limitations'][0].startswith('Prior-tuple limitations, not retested'))
         self.assertEqual(item['priorRuntimeEvidence']['upstreamVersion'], '101.26101.0000')
         self.assertIn('101.26102.0000', text)
         self.assertIn('mdatp-101.26102.0000-r1', entry)
@@ -182,6 +183,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], 2)
         self.assertIn('azure-monitor-agent-1.46.1-1628-r2', entry)
         self.assertIn('b'*64, text)
+
+    def test_unpublished_packaging_proposal_keeps_first_candidate_revision(self):
+        source = (ROOT / 'pkgs/azure-monitor-agent.nix').read_text()
+        m, _, _ = updater.propose(self.meta, 'azure-monitor-agent', self.ama['upstreamVersion'],
+            self.ama['archiveUrl'].replace('1.46.1.zip', '1.46.2.zip'), 'a'*64, source,
+            '1.46.2', self.ama['packageIdentifier'], 'b'*64, published_tags=[])
+        self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], 1)
 
     def test_recipe_format_change_fails_closed(self):
         with self.assertRaises(ValueError):

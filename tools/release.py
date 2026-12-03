@@ -197,7 +197,7 @@ def render_notes(manifest):
     lines = [f"# {m['tag']}", '',
              '**DRY RUN — no tag or release created.**' if m.get('dryRun') else 'Maintainer-triggered source release.', '',
              '> Unofficial community integration; not Microsoft-supported or endorsed.',
-             '> Defender real-time interception failed; no reliable endpoint-protection claim.', '',
+             '> Read the Defender evidence row: onboarding/on-demand scans do not establish reliable real-time protection.', '',
              m['scope'], '', f"Source commit: `{m['sourceRevision']}`", '', '## Changes', '', m['changes'], '',
              '## Every agent at this source commit', '',
              '| Agent | Upstream / package identifier | Packaging revision | Archive SHA256 (computed by this project) | Tested status / evidence / date | Known limitations |',

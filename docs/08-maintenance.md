@@ -16,8 +16,10 @@ engineer can inspect. Packaging revision `rN` is ours, not part of Microsoft's
 version or the Nix package version. Tags contain no slash and work as flake refs.
 
 Start at r1 for a new native upstream version; increment for recipe, shared module,
-runtime or build-baseline changes to the same version. A shared change affecting
-both agents needs both revision fields reviewed. A new AMA extension carrying the
+runtime or build-baseline changes to the same version **relative to the last
+published point**. Unpublished edits coalesce into the pending candidate rather
+than skipping revision numbers. A shared change affecting both agents needs both
+revision fields reviewed. A new AMA extension carrying the
 same native version increments r rather than pretending the native version moved.
 `tools/release.py` parses numeric components and r numerically, preserves the exact
 string for identity, and tests r9/r10 and upstream 1.46.9/1.46.10 ordering. Never use

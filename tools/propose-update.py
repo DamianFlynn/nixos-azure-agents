@@ -76,7 +76,8 @@ def propose(metadata, agent, version, uri, digest, source, extension=None, ident
         item.update(extensionVersion=extension, packageIdentifier=identifier, nestedPackageSha256=nested)
     else:
         item['packageIdentifier'] = f'mdatp_{version}_amd64.deb'
-    item['priorRuntimeEvidence'] = {k: old[k] for k in ['upstreamVersion', 'testedStatus', 'evidenceLevel', 'evidenceDate']}
+    item['priorRuntimeEvidence'] = {k: old[k] for k in ['upstreamVersion', 'testedStatus', 'evidenceLevel', 'evidenceDate', 'limitations']}
+    item['limitations'] = ['Prior-tuple limitations, not retested for this proposal: ' + ' '.join(old['limitations'])]
     tags = subprocess.check_output(['git', 'tag', '--list'], cwd=ROOT).decode().splitlines() if published_tags is None else published_tags
     published = [int(release.TAG.fullmatch(t)[3]) for t in tags if release.TAG.fullmatch(t) and release.TAG.fullmatch(t).group(1, 2) == (agent, version)]
     revision = max(old['packagingRevision'], max(published, default=0) + 1) if version == old['upstreamVersion'] else 1
