@@ -48,5 +48,15 @@ manual incident, never permission to move/delete a tag.
 Pure tests cover tag syntax/order, mismatches, next revisions, changelog selection,
 mirror failure, CI identity and proposal evidence resets. Hosted CI additionally
 checks actual Nix version attributes; hosted dry run verifies real sources and
-renders both candidate releases. First real publication remains disabled until
-the hardened Monitor module is imported and the manager explicitly authorises it.
+renders both candidate releases. At the original decision, first real publication
+was disabled until hardened Monitor import and explicit manager authorisation.
+
+## Follow-up — first authorised pair, 2026-12-03
+
+The owner authorised the Monitor and Defender r1 cuts after import and reviewed
+evidence. A reviewed source PR temporarily enabled publication; fresh exact-main
+CI and both live dry runs preceded sequential cuts at
+`3a59b014889bdc136fa4e3caaf69de91896ab1b0`. Published tags are not moved/deleted;
+the gate is closed again by reviewed source change. Anonymous hosted tag consumers
+verify the exact source SHA/default-off/followed nixpkgs separately. No image
+publication, vendor-support or endpoint-protection assurance follows.

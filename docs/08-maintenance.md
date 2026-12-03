@@ -121,11 +121,17 @@ old suffix, as rationale.
 ## Consumer chain and later image work
 
 A consumer can pin a published agent tag or an exact commit; see [how-to](04-how-to-use.md).
-The separate draft image integration currently pins an audited public commit
-because no release exists. When the first authorised tag exists, change its input
-to that exact tag, regenerate only the followed agent lock entry on hosted Linux,
-verify unchanged nixpkgs and default-off evaluation, and keep the image PR draft
-until its own release/distribution gates are satisfied.
+The first owner-authorised source pair is published at immutable commit
+`3a59b014889bdc136fa4e3caaf69de91896ab1b0`:
+[Monitor](https://github.com/DamianFlynn/nixos-azure-agents/releases/tag/azure-monitor-agent-1.46.1-1628-r1)
+and [Defender](https://github.com/DamianFlynn/nixos-azure-agents/releases/tag/mdatp-101.26101.0000-r1).
+The publication gate was enabled only for those two cuts and closed again.
+The separate draft image integration should pin the published Monitor tag,
+regenerate only the followed agent lock entry on hosted Linux, verify unchanged
+nixpkgs/default-off/anonymous evaluation, and remain draft until its own separate
+release/distribution gates are satisfied. Use manual `consumer-tag.yml` to check
+either exact tag against its intended commit without credentials; it changes no
+repository state and publishes nothing.
 
 Future image work is a **proposal**, not implemented here: use a narrowly scoped
 GitHub App release webhook (or image-owned polling job) to open an image-factory

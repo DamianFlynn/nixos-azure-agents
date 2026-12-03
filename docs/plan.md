@@ -21,7 +21,8 @@ status is [operations](06-operations.md); versioning is [ADR 0004](adrs/0004-ups
   IMDS/preparation/drift/reboot VM and synthetic layout guard/cleanup VM. No CI
   licence/telemetry/protection simulation or Azure credentials.
 - Human-reviewed discovery pin/changelog proposals and manual source release
-  preparation; actual first publication remains disabled pending owner instruction.
+  preparation; first owner-authorised Monitor/MDE r1 source cuts completed at
+  `3a59b014889bdc136fa4e3caaf69de91896ab1b0`, then publication closed again.
 
 ## Tested matrix, not a support claim
 
@@ -55,8 +56,9 @@ recommended native-host mode, not silently advertised as vendor support.
 
 ## Remaining work and release authority
 
-First real release requires owner instruction after merged green source, both
-real dry runs and evidence review. Per-agent exact-native-version/rN tags snapshot
+The first source pair was owner-authorised after merged green source, both real
+dry runs and evidence review; future cuts require fresh authority and a reviewed
+publication-gate change. Per-agent exact-native-version/rN tags snapshot
 the entire flake; uncut changes coalesce in the first candidate. Do not invent a
 new tag, signed publisher hash, redistribution grant or platform support entry.
 
