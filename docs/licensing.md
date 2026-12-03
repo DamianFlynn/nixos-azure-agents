@@ -21,8 +21,10 @@ or vendor package repository via HTTPS, pinned SHA256 and original file checks.
 ## Source provenance and conservative attribution
 
 Packaging and independent runtime helpers were imported from an internal research
-prototype at source revision `7b8cff4b8c16a34a3bfbf766bf2d8905b2280dbc` and reshaped
-for public-safe reuse. No private evidence or estate fixtures are included.
+prototype and reshaped for public-safe reuse, followed by a fixed reviewed
+runtime hardening import. Public source history/changelog records the integration;
+private experiment revisions are not a public dependency or evidence link.
+No private evidence, lab/control-plane scripts or estate fixtures are included.
 
 Open wrapper reference (not executed, not a licence for the native payload):
 https://github.com/Azure/azure-linux-extensions/tree/80fe1ff825cd542c6fb48b57f9f250e04addab13/AzureMonitorAgent
@@ -32,9 +34,10 @@ Copyright Microsoft Corporation. Licensed under Apache License 2.0. Full licence
 agent.py, DEB postinst and telegraf mapping locations. Environment/runtime and
 collector mappings are independent reconstructions; conservatively retain this
 attribution and Apache terms for any protectable derived mapping material. Changes:
-independent Nix/FHS supervision, narrow CPU/journal configuration, actual IMDS
-identity, no wrapper installer/gate control flow, and removal of prototype private
-host restriction. Do not remove upstream copyrights/notices if copying further
+independent Nix/systemd supervision, AMA FHS core plus original host Telegraf,
+explicit native Defender ABI layout, narrow percentage-gauge/journal mappings,
+actual IMDS identity and no wrapper installer/gate control flow. Host paths/aliases
+are compatibility arrangements, not legal grants or native-check bypasses. Do not remove upstream copyrights/notices if copying further
 wrapper source; add prominent changed-file notices and any applicable NOTICE.
 No upstream NOTICE file was found at the referenced repository root; vendor
 archives and packaged third-party notices remain untouched in the fetched output.

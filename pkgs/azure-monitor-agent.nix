@@ -1,15 +1,15 @@
 # Full, byte-preserving AMA bundle from the publisher manifest observed on Ubuntu.
 # Runtime is Azure-only under Microsoft Software License Terms, NOT Apache;
 # only the separate extension installer is Apache. We never run its installer.
-{ pkgs }:
+{ pkgs, source ? (import ./ama-sources.nix).stable }:
 let
-  version = "1.46.1-1628";
+  version = source.version;
   payload = pkgs.stdenvNoCC.mkDerivation {
     pname = "azure-monitor-agent-vendor-payload";
     inherit version;
     src = pkgs.fetchurl {
-      url = "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip";
-      sha256 = "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e";
+      url = source.url;
+      sha256 = source.archiveHash;
     };
     nativeBuildInputs = [ pkgs.unzip pkgs.dpkg ];
     unpackPhase = ''unzip -q "$src" -d bundle'';
@@ -17,8 +17,8 @@ let
       mkdir -p "$out/share/vendor-control" "$out/share/vendor-deb-root"
       mv bundle "$out/share/vendor-bundle"
       bundle="$out/share/vendor-bundle"
-      deb="$bundle/packages/azuremonitoragent_1.46.1-1628_x86_64.deb"
-      echo '54e4eb85ce02659e28b006cc2bbb5a02fadab8be872aadde7a0288e4e6716bd9  '"$deb" | sha256sum -c -
+      deb="$bundle/packages/azuremonitoragent_${version}_x86_64.deb"
+      echo '${source.debHash}  '"$deb" | sha256sum -c -
       dpkg-deb -x "$deb" "$out/share/vendor-deb-root"
       dpkg-deb -e "$deb" "$out/share/vendor-control"
       (cd "$out/share/vendor-deb-root"; md5sum --check ../vendor-control/md5sums)
@@ -74,10 +74,16 @@ let
   core = mkEnv "ama-coreagent" "/opt/microsoft/azuremonitoragent/bin/amacoreagent";
   launcher = mkEnv "ama-agentlauncher" "/opt/microsoft/azuremonitoragent/bin/agentlauncher";
   shell = mkEnv "ama-shell" "${pkgs.bash}/bin/bash";
-  telegraf = mkEnv "ama-telegraf" "/opt/microsoft/azuremonitoragent/bin/telegraf";
+  # Host performance inputs must observe the host filesystem, not FHS tmpfs.
+  # Invoke the original ELF with an external compatible loader; no ELF patch,
+  # global stub-ld replacement, mount namespace or fake rootfs prefix.
+  telegraf = pkgs.writeShellScriptBin "ama-telegraf" ''
+    unset LD_PRELOAD LD_AUDIT HOST_MOUNT_PREFIX
+    exec ${pkgs.stdenv.cc.bintools.dynamicLinker} --library-path ${pkgs.lib.makeLibraryPath [ pkgs.glibc pkgs.stdenv.cc.cc.lib ]} ${payload}/opt/microsoft/azuremonitoragent/bin/telegraf "$@"
+  '';
 in pkgs.symlinkJoin {
   name = "azure-monitor-agent-spike-${version}";
   paths = [ mdsd core launcher shell telegraf ];
-  passthru = { inherit payload version; };
+  passthru = { inherit payload version source; };
   meta = payload.meta;
 }

@@ -33,6 +33,7 @@ jobs:
           add-paths: |
             docs/upstream-observed.json
             pkgs/azure-monitor-agent.nix
+            pkgs/ama-sources.nix
             pkgs/mdatp.nix
             release/agents.json
             CHANGELOG.md

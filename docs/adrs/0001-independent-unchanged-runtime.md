@@ -1,6 +1,6 @@
 # 0001 — Independent runtime with unchanged native bytes
 
-- Status: Accepted
+- Status: Refined by [0005](0005-monitor-host-disk-collector.md) for host disk collection and partly superseded by [0006](0006-defender-native-host.md) for native Defender; byte/no-bypass rules remain.
 - Date: 2026-12-03
 - Decision owner: Damian Flynn
 

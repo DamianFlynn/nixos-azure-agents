@@ -7,16 +7,36 @@ set -eu
 package=$1
 payload=$2
 client_id=$3
-stage=${4:-core}
+stage=prepare
 test "$(id -u)" = 0
-printf '%s\n' "$client_id" | grep -Eq '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' || exit 64
+case "$client_id" in *[!0-9a-fA-F-]*) echo 'AMA invalid identity selector' >&2; exit 64;; esac
 (cd "$payload"; sha256sum --check share/assembled-vendor.sha256)
 if [ "$stage" = core ] || [ "$stage" = prepare ]; then
   # Reviewed DEB postinst:14-15 and 26-119 (account, writable trees, real DMI).
-  getent group syslog >/dev/null || groupadd --system syslog
-  id syslog >/dev/null 2>&1 || useradd --system --gid syslog --no-create-home --shell /run/current-system/sw/bin/nologin syslog
+  # The NixOS module owns accounts; do not mutate users from runtime scripts.
+  id syslog >/dev/null 2>&1 || { echo 'AMA prerequisite: module syslog account missing' >&2; exit 78; }
   install -d -m 0750 -o root -g syslog /etc/opt/microsoft/azuremonitoragent
+  # Install the selected vendor base XML verbatim across pin changes, but never
+  # silently overwrite an unrecognised local modification. This is separate
+  # from native generated heartbeat cache (the base XML is equal in 1.46.0/1).
+  base=/etc/opt/microsoft/azuremonitoragent/mdsd.xml
+  receipt=/etc/opt/microsoft/azuremonitoragent/community-base-config.sha256
+  source="$payload/share/vendor-deb-root/etc/opt/microsoft/azuremonitoragent/mdsd.xml"
+  if [ -f "$base" ]; then
+    actual=$(sha256sum "$base"); actual=${actual%% *}
+    if [ -f "$receipt" ]; then
+      read -r expected < "$receipt"
+      test "$actual" = "$expected" || { echo 'AMA base configuration drift: runtime mdsd.xml differs from managed receipt; refusing overwrite' >&2; exit 78; }
+    else
+      cmp -s "$base" "$source" || { echo 'AMA base configuration is not yet managed and differs from selected package; restore known package before upgrade' >&2; exit 78; }
+    fi
+  fi
   cp -an "$payload/share/vendor-deb-root/etc/opt/microsoft/azuremonitoragent/." /etc/opt/microsoft/azuremonitoragent/
+  install -m 0640 -o root -g syslog "$source" "$base.new"
+  mv "$base.new" "$base"
+  expected=$(sha256sum "$source"); expected=${expected%% *}
+  printf '%s\n' "$expected" > "$receipt"
+  chmod 0600 "$receipt"
   install -d -m 0750 -o syslog -g syslog /etc/opt/microsoft/azuremonitoragent/amacoreagent /etc/opt/microsoft/azuremonitoragent/config-cache /etc/opt/microsoft/azuremonitoragent/oms
   install -d -m 0750 -o syslog -g syslog /run/azuremonitoragent /var/opt/microsoft/azuremonitoragent /var/opt/microsoft/azuremonitoragent/log /var/opt/microsoft/azuremonitoragent/eh /var/opt/microsoft/azuremonitoragent/events
   chown -R syslog:syslog /var/opt/microsoft/azuremonitoragent
@@ -46,20 +66,11 @@ SSL_CERT_FILE='/etc/ssl/certs/ca-certificates.crt'
 PA_GIG_BRIDGE_MODE='true'
 PA_FLUENT_SOCKET_PORT='13005'
 PA_DATA_PORT='13005'
-MANAGED_IDENTITY='client_id#$client_id'
 EOF
+  if [ -n "$client_id" ]; then
+    printf "MANAGED_IDENTITY='client_id#%s'\n" "$client_id" >> /etc/opt/microsoft/azuremonitoragent/default
+  fi
   chmod 0400 /etc/opt/microsoft/azuremonitoragent/default
   # Host release is passed through by buildFHSEnv, never replaced with a vendor distro.
   "$package/bin/ama-shell" -c 'test -d /etc/opt/microsoft/azuremonitoragent/amacoreagent || exit 1; grep -E "^(ID|VERSION_ID|PRETTY_NAME)=" /etc/os-release; uname -r'
-  if [ "$stage" = prepare ]; then exit 0; fi
-  systemd-run --unit=azuremonitor-coreagent-spike --property=Type=simple --property=Restart=no --property=Delegate=yes --property=LimitCORE=0 "$package/bin/ama-coreagent" -c /etc/opt/microsoft/azuremonitoragent/amacoreagent --configport 12563 --amacalog /var/opt/microsoft/azuremonitoragent/log/amaca.log --giglaport=13005
-  sleep 15
-  systemctl show azuremonitor-coreagent-spike -p ActiveState -p SubState -p Result -p ExecMainStatus
-elif [ "$stage" = collectors ]; then
-  systemd-run --unit=azuremonitor-mdsd-spike --property=Type=simple --property=Restart=no --property=Delegate=yes --property=LimitCORE=0 "$package/bin/ama-mdsd" -A -R -c /etc/opt/microsoft/azuremonitoragent/mdsd.xml -r /run/azuremonitoragent/default -S /var/opt/microsoft/azuremonitoragent/eh -L /var/opt/microsoft/azuremonitoragent/events
-  systemd-run --unit=azuremonitor-agentlauncher-spike --property=Type=simple --property=Restart=no --property=Delegate=yes --property=LimitNOFILE=65535 --property=LimitCORE=0 "$package/bin/ama-agentlauncher" --fluentBitPath /opt/microsoft/azuremonitoragent/bin/fluent-bit --agentLauncherLogFilePath /var/opt/microsoft/azuremonitoragent/log/agentlauncher.log --agentLauncherStateFilePath /var/opt/microsoft/azuremonitoragent/log/agentlauncher.state.log
-  sleep 15
-  systemctl show azuremonitor-mdsd-spike azuremonitor-agentlauncher-spike -p ActiveState -p SubState -p Result -p ExecMainStatus
-else
-  exit 64
 fi

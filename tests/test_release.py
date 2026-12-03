@@ -137,6 +137,10 @@ class ReleaseTests(unittest.TestCase):
                      'computed by this project', 'nixpkgs', 'Upgrade notes',
                      'github:DamianFlynn/nixos-azure-agents/' + release.tag_for('azure-monitor-agent', self.ama)]:
             self.assertIn(text, notes)
+        self.assertIn('Runtime evidence scope and compatibility footprint', notes)
+        self.assertIn('cloud EDR freshness and Azure-resource correlation need separate validation', notes)
+        self.assertIn('FHS Defender is diagnostics only', notes)
+        self.assertIn(json.dumps({a: item['runtimeEvidence'] for a, item in m['agents'].items()}, indent=2), notes)
         self.assertEqual(len(json.loads(json.dumps(m))['agents']), 2)
         self.assertEqual(m['publicationEnabled'], self.meta['publicationEnabled'])
 
@@ -191,12 +195,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('Not runtime tested', item['testedStatus'])
         self.assertTrue(item['limitations'][0].startswith('Prior-tuple limitations, not retested'))
         self.assertEqual(item['priorRuntimeEvidence']['upstreamVersion'], self.mde['upstreamVersion'])
+        self.assertIn('Not runtime tested', item['runtimeEvidence']['status'])
+        self.assertEqual(item['priorRuntimeEvidence']['runtimeEvidence'], self.mde['runtimeEvidence'])
         self.assertIn(version, text)
         self.assertIn(f'mdatp-{version}-r1', entry)
         self.assertIn('a'*64, text)
 
     def test_same_native_version_new_extension_increments_revision(self):
-        source = (ROOT / 'pkgs/azure-monitor-agent.nix').read_text()
+        source = release.recipe_path('azure-monitor-agent').read_text()
         major, minor, patch_version = self.ama['extensionVersion'].split('.')
         extension = f'{major}.{minor}.{int(patch_version)+1}'
         m, text, entry = updater.propose(self.meta, 'azure-monitor-agent', self.ama['upstreamVersion'],
@@ -208,7 +214,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('b'*64, text)
 
     def test_unpublished_proposal_does_not_skip_another_revision(self):
-        source = (ROOT / 'pkgs/azure-monitor-agent.nix').read_text()
+        source = release.recipe_path('azure-monitor-agent').read_text()
         m, _, _ = updater.propose(self.meta, 'azure-monitor-agent', self.ama['upstreamVersion'],
             self.ama['archiveUrl'], 'a'*64, source,
             self.ama['extensionVersion'], self.ama['packageIdentifier'], 'b'*64, published_tags=[])

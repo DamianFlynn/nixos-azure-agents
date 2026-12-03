@@ -18,6 +18,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           python3 tests/test_collectors.py runtime/generate-collectors.py
+          python3 -m unittest discover -s tests -p test_prerequisites.py -v
           python3 -m unittest discover -s tests -p test_discovery.py -v
           python3 -m unittest discover -s tests -p test_source_tree.py -v
           python3 -m unittest discover -s tests -p test_release.py -v
