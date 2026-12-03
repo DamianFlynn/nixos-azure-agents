@@ -43,7 +43,10 @@ jobs:
           mkdir "$RUNNER_TEMP/tag-consumer"
           cp tests/consumer-flake.nix "$RUNNER_TEMP/tag-consumer/flake.nix"
           cd "$RUNNER_TEMP/tag-consumer"
-          nix flake lock --override-input azure-agents "github:DamianFlynn/nixos-azure-agents/$SOURCE_TAG"
+          # Persist the tag in the disposable consumer's actual input, not a
+          # transient override whose lock original still describes the fixture.
+          python3 -c 'import os; from pathlib import Path; p=Path("flake.nix"); s=p.read_text(); old="github:DamianFlynn/nixos-azure-agents"; assert s.count(old)==1; p.write_text(s.replace(old, old+"/"+os.environ["SOURCE_TAG"]))'
+          nix flake lock
           cp flake.lock "$RUNNER_TEMP/tag-consumer-lock-before.json"
           nix eval --raw .#nixosConfigurations.consumer.config.system.build.toplevel.drvPath --no-write-lock-file
           test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.monitor.enable --no-write-lock-file)" = false
