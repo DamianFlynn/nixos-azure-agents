@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "publicationEnabled": false,
-  "publicationGate": "First real release requires explicit owner instruction after reviewed hardened runtime import and green checks; import alone is not release authorisation.",
+  "publicationEnabled": true,
+  "publicationGate": "Owner authorised only azure-monitor-agent-1.46.1-1628-r1 then mdatp-101.26101.0000-r1, after fresh exact-main CI and both dry runs; close this gate after verification. No other release or image publication is authorised.",
   "hashProvenance": "SHA256 computed by this project from vendor downloads; mirror agreement is not a publisher-authenticated signature.",
   "mdatpIndexes": [
     {"base": "https://packages.microsoft.com/ubuntu/24.04/prod/", "index": "https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/main/binary-amd64/Packages.gz"},
