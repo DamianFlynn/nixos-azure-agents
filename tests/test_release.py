@@ -117,6 +117,16 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.mdatp_records(self.meta['mdatpIndexes'][0], lambda *args: payload)
 
+    def test_historical_listed_dot_architecture_schema_is_safe(self):
+        data = gzip.compress(b'Package: mdatp\nVersion: 1.2.3\nArchitecture: amd64\nSHA256: ' + b'0'*64 + b'\nFilename: pool/main/m/mdatp/mdatp_1.2.3.amd64.deb\n\n')
+        result = release.mdatp_records(self.meta['mdatpIndexes'][0], lambda *args: data)
+        self.assertTrue(result['1.2.3']['uri'].endswith('/mdatp_1.2.3.amd64.deb'))
+
+    def test_mde_version_and_filename_must_still_agree(self):
+        data = gzip.compress(b'Package: mdatp\nVersion: 1.2.3\nArchitecture: amd64\nSHA256: ' + b'0'*64 + b'\nFilename: pool/main/m/mdatp/mdatp_9.9.9.amd64.deb\n\n')
+        with self.assertRaises(ValueError):
+            release.mdatp_records(self.meta['mdatpIndexes'][0], lambda *args: data)
+
     def test_notes_and_manifest_include_all_required_facts(self):
         m = release.build_manifest(self.meta, 'azure-monitor-agent', 'a' * 40,
             {'url': 'https://example.test/ci', 'completedAt': '2026-12-03', 'conclusion': 'success'},
