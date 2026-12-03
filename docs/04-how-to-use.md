@@ -2,10 +2,10 @@
 
 ## Pin a source release or commit
 
-When an authorised release exists, its per-agent tag preserves the exact native
-upstream version plus this project's packaging revision, for example
-`azure-monitor-agent-1.46.1-1628-r1` or `mdatp-101.26101.0000-r1`. These examples
-are a naming policy, not an assertion that those tags have been published.
+An authorised source release's per-agent tag preserves the exact native upstream
+version plus this project's packaging revision. The first published tags are
+`azure-monitor-agent-1.46.1-1628-r1` and `mdatp-101.26101.0000-r1`, both resolving
+to `3a59b014889bdc136fa4e3caaf69de91896ab1b0`; inspect their source notes/manifest.
 AMA notes also show extension version 1.46.1 separately. Every tag names the
 **whole flake**, including the other agent at the versions shown in its manifest.
 
@@ -19,8 +19,7 @@ Find actual tags and source notes on the
 [Releases page](https://github.com/DamianFlynn/nixos-azure-agents/releases), compare
 [the changelog](../CHANGELOG.md), and use GitHub's **Watch → Custom → Releases**
 notifications. Verify the resolved tag/commit in your committed lock file. Tags
-are immutable policy points; a full commit pin is also exact and is the current
-choice while no release exists. A moving main URL still locks to a commit but
+are immutable policy points; a reviewed full commit pin is also exact. A moving main URL still locks to a commit but
 requires deliberate review when updating the lock.
 
 Release notes include every upstream version/package identifier, project-computed

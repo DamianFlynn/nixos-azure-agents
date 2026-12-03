@@ -19,8 +19,9 @@ agents remain under their vendor terms. Every agent tag pins the whole flake.
   monotonic packaging revisions, green-main CI, unused immutable tags and fresh
   dual-source archive hash verification; source notes and JSON manifest only.
 - Hardened Monitor/native Defender runtime sources and offline tests are now
-  included. First real publication remains disabled pending explicit manager
-  authorisation after green review; import and dry runs create no release/tag.
+  included. The first owner-authorised Monitor/MDE r1 source pair was cut from
+  `3a59b014889bdc136fa4e3caaf69de91896ab1b0`; publication is closed again after
+  verification. Import/dry runs alone never grant further release/image authority.
 
 ## azure-monitor-agent
 
