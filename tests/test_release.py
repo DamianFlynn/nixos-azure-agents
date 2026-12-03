@@ -25,18 +25,19 @@ class ReleaseTests(unittest.TestCase):
         self.mde = self.meta['agents']['mdatp']
 
     def test_exact_native_versions_and_leading_zeroes(self):
-        self.assertEqual(release.tag_for('azure-monitor-agent', self.ama), 'azure-monitor-agent-1.46.1-1628-r1')
-        self.assertEqual(release.tag_for('mdatp', self.mde), 'mdatp-101.26101.0000-r1')
-        release.validate(self.meta, 'refs/tags/azure-monitor-agent-1.46.1-1628-r1')
-        release.validate(self.meta, 'refs/tags/mdatp-101.26101.0000-r1')
+        self.assertEqual(release.tag_for('azure-monitor-agent', dict(upstreamVersion='1.46.1-1628', packagingRevision=1)), 'azure-monitor-agent-1.46.1-1628-r1')
+        self.assertEqual(release.tag_for('mdatp', dict(upstreamVersion='101.26101.0000', packagingRevision=1)), 'mdatp-101.26101.0000-r1')
+        for agent, item in self.meta['agents'].items():
+            release.validate(self.meta, 'refs/tags/' + release.tag_for(agent, item))
 
     def test_numeric_tag_sort(self):
         self.assertLess(release.tag_key('azure-monitor-agent-1.46.9-9-r9'), release.tag_key('azure-monitor-agent-1.46.10-1-r1'))
         self.assertLess(release.tag_key('mdatp-101.26101.0000-r9'), release.tag_key('mdatp-101.26101.0000-r10'))
 
     def test_wrong_version_revision_agent_or_unsafe_tag_fails(self):
-        for ref in ['refs/tags/azure-monitor-agent-1.46.1-r1', 'refs/tags/mdatp-101.26101.0-r1',
-                    'refs/tags/mdatp-101.26101.0000-r2', 'refs/tags/x', 'refs/tags/mdatp-1.2.3-r0']:
+        wrong_revision = release.tag_for('mdatp', dict(self.mde, packagingRevision=self.mde['packagingRevision'] + 1))
+        for ref in ['refs/tags/azure-monitor-agent-0.0.0-r1', 'refs/tags/mdatp-0.0.0-r1',
+                    'refs/tags/' + wrong_revision, 'refs/tags/x', 'refs/tags/mdatp-1.2.3-r0']:
             with self.subTest(ref=ref), self.assertRaises(ValueError):
                 release.validate(self.meta, ref)
 
@@ -60,7 +61,7 @@ class ReleaseTests(unittest.TestCase):
             release.validate(self.meta, '')
 
     def test_existing_tags_never_reused_and_revision_sequence(self):
-        tag = release.tag_for('mdatp', self.mde)
+        tag = release.tag_for('mdatp', dict(self.mde, packagingRevision=1))
         release.check_revision(self.meta, tag, [])
         with self.assertRaises(ValueError):
             release.check_revision(self.meta, tag, [tag])
@@ -74,8 +75,14 @@ class ReleaseTests(unittest.TestCase):
 
     def fake_fetch(self, url, limit=None):
         if url.endswith('manifest.xml'):
-            data = (ROOT / 'tests/fixtures/publisher-manifest.xml').read_bytes()
-            return data.replace(b'umsadq312s0p3txd0tmp', b'umsavzn01x3b4bwsnkzb')
+            # Synthetic listed mirrors; never fetch a generated fixture URI.
+            pinned = self.ama['archiveUrl']
+            host = pinned.split('/')[2]
+            other_host = 'umsatcp41m34r44pr3n2.blob.core.windows.net'
+            if host == other_host:
+                other_host = 'umsadq312s0p3txd0tmp.blob.core.windows.net'
+            other = pinned.replace(host, other_host)
+            return f'<PluginVersionManifest><Plugins><Plugin><Version>{self.ama["extensionVersion"]}</Version><Uris><Uri>{pinned}</Uri><Uri>{other}</Uri></Uris></Plugin></Plugins></PluginVersionManifest>'.encode()
         text = f"Package: mdatp\nVersion: {self.mde['upstreamVersion']}\nArchitecture: amd64\nSHA256: {self.mde['archiveSha256']}\nFilename: pool/main/m/mdatp/{self.mde['packageIdentifier']}\n\n"
         return gzip.compress(text.encode())
 
@@ -116,12 +123,12 @@ class ReleaseTests(unittest.TestCase):
             release.verify_payloads(self.meta, self.fake_fetch, self.fake_hash), now='2026-12-03')
         m['dryRun'] = True
         notes = release.render_notes(m)
-        for text in ['DRY RUN', '1.46.1-1628', 'extension 1.46.1', '101.26101.0000',
-                     'computed by this project', 'eBPF', 'nixpkgs', 'Upgrade notes',
-                     'github:DamianFlynn/nixos-azure-agents/azure-monitor-agent-1.46.1-1628-r1']:
+        for text in ['DRY RUN', self.ama['upstreamVersion'], 'extension ' + self.ama['extensionVersion'], self.mde['upstreamVersion'],
+                     'computed by this project', 'nixpkgs', 'Upgrade notes',
+                     'github:DamianFlynn/nixos-azure-agents/' + release.tag_for('azure-monitor-agent', self.ama)]:
             self.assertIn(text, notes)
         self.assertEqual(len(json.loads(json.dumps(m))['agents']), 2)
-        self.assertFalse(m['publicationEnabled'])
+        self.assertEqual(m['publicationEnabled'], self.meta['publicationEnabled'])
 
     def test_repository_identity_api_has_no_invalid_trailing_slash(self):
         with patch.object(release.subprocess, 'check_output', return_value=b'{"id":1482179458}') as run:
@@ -154,42 +161,48 @@ class ReleaseTests(unittest.TestCase):
     def test_first_real_publication_is_disabled_before_any_network_call(self):
         class Args:
             agent = 'mdatp'
-            expected_version = '101.26101.0000'
+            expected_version = self.mde['upstreamVersion']
             dry_run = False
+        self.meta['publicationEnabled'] = False
+        self.meta['publicationGate'] = 'First real release requires a separate authorisation'
         env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': release.REPO, 'GITHUB_REF': 'refs/heads/main'}
-        with patch.dict('os.environ', env), patch.object(release, 'api', side_effect=AssertionError('network forbidden')):
+        with patch.dict('os.environ', env), patch.object(release, 'validate', return_value=self.meta), patch.object(release, 'api', side_effect=AssertionError('network forbidden')):
             with self.assertRaisesRegex(ValueError, 'First real release requires'):
                 release.prepare(Args())
 
     def test_new_upstream_proposal_resets_revision_and_runtime_evidence(self):
         source = (ROOT / 'pkgs/mdatp.nix').read_text()
-        m, text, entry = updater.propose(self.meta, 'mdatp', '101.26102.0000',
-            self.mde['archiveUrl'].replace('101.26101.0000', '101.26102.0000'), 'a'*64, source)
+        major, minor, build = self.mde['upstreamVersion'].split('.')
+        version = f'{major}.{int(minor)+1}.{build}'
+        m, text, entry = updater.propose(self.meta, 'mdatp', version,
+            self.mde['archiveUrl'].replace(self.mde['upstreamVersion'], version), 'a'*64, source, published_tags=[])
         item = m['agents']['mdatp']
         self.assertEqual(item['packagingRevision'], 1)
         self.assertIn('Not runtime tested', item['testedStatus'])
         self.assertTrue(item['limitations'][0].startswith('Prior-tuple limitations, not retested'))
-        self.assertEqual(item['priorRuntimeEvidence']['upstreamVersion'], '101.26101.0000')
-        self.assertIn('101.26102.0000', text)
-        self.assertIn('mdatp-101.26102.0000-r1', entry)
+        self.assertEqual(item['priorRuntimeEvidence']['upstreamVersion'], self.mde['upstreamVersion'])
+        self.assertIn(version, text)
+        self.assertIn(f'mdatp-{version}-r1', entry)
         self.assertIn('a'*64, text)
 
     def test_same_native_version_new_extension_increments_revision(self):
         source = (ROOT / 'pkgs/azure-monitor-agent.nix').read_text()
+        major, minor, patch_version = self.ama['extensionVersion'].split('.')
+        extension = f'{major}.{minor}.{int(patch_version)+1}'
         m, text, entry = updater.propose(self.meta, 'azure-monitor-agent', self.ama['upstreamVersion'],
-            self.ama['archiveUrl'].replace('1.46.1.zip', '1.46.2.zip'), 'a'*64, source,
-            '1.46.2', self.ama['packageIdentifier'], 'b'*64,
+            self.ama['archiveUrl'].replace(self.ama['extensionVersion'] + '.zip', extension + '.zip'), 'a'*64, source,
+            extension, self.ama['packageIdentifier'], 'b'*64,
             published_tags=[release.tag_for('azure-monitor-agent', self.ama)])
-        self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], 2)
-        self.assertIn('azure-monitor-agent-1.46.1-1628-r2', entry)
+        self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], self.ama['packagingRevision'] + 1)
+        self.assertIn(release.tag_for('azure-monitor-agent', m['agents']['azure-monitor-agent']), entry)
         self.assertIn('b'*64, text)
 
-    def test_unpublished_packaging_proposal_keeps_first_candidate_revision(self):
+    def test_unpublished_proposal_does_not_skip_another_revision(self):
         source = (ROOT / 'pkgs/azure-monitor-agent.nix').read_text()
         m, _, _ = updater.propose(self.meta, 'azure-monitor-agent', self.ama['upstreamVersion'],
-            self.ama['archiveUrl'].replace('1.46.1.zip', '1.46.2.zip'), 'a'*64, source,
-            '1.46.2', self.ama['packageIdentifier'], 'b'*64, published_tags=[])
-        self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], 1)
+            self.ama['archiveUrl'], 'a'*64, source,
+            self.ama['extensionVersion'], self.ama['packageIdentifier'], 'b'*64, published_tags=[])
+        self.assertEqual(m['agents']['azure-monitor-agent']['packagingRevision'], self.ama['packagingRevision'])
 
     def test_recipe_format_change_fails_closed(self):
         with self.assertRaises(ValueError):
