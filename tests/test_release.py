@@ -123,6 +123,11 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(len(json.loads(json.dumps(m))['agents']), 2)
         self.assertFalse(m['publicationEnabled'])
 
+    def test_repository_identity_api_has_no_invalid_trailing_slash(self):
+        with patch.object(release.subprocess, 'check_output', return_value=b'{"id":1482179458}') as run:
+            self.assertEqual(release.api('')['id'], release.REPO_ID)
+            run.assert_called_once_with(['gh', 'api', 'repos/DamianFlynn/nixos-azure-agents'])
+
     def test_latest_exact_main_ci_must_pass_all_jobs(self):
         run = dict(id=2, head_sha='a'*40, event='push', head_branch='main', status='completed',
                    conclusion='success', html_url='https://example.test/ci', updated_at='2026-12-03')

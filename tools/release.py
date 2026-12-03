@@ -151,7 +151,8 @@ def verify_payloads(metadata, fetch=discovery.read, hash_url=discovery.hash_arch
 
 
 def api(path):
-    return json.loads(subprocess.check_output(['gh', 'api', f'repos/{REPO}/{path}']))
+    route = f'repos/{REPO}' + (f'/{path}' if path else '')
+    return json.loads(subprocess.check_output(['gh', 'api', route]))
 
 
 def ci_evidence(sha, request=api):
