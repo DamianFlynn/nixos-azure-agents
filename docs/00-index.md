@@ -5,6 +5,7 @@ Microsoft-supported NixOS agent distribution.
 
 | Guide | Purpose |
 |---|---|
+| [Try it](try-it.md) | Low-risk ways to test this and how to report results |
 | [01 — Getting started](01-getting-started.md) | Build and validate without enrolling a host |
 | [02 — Concepts and how it works](02-concepts.md) | Payloads, launchers, identities and trust |
 | [03 — Architecture](03-architecture.md) | arc42-style system description and exact diagrams |
