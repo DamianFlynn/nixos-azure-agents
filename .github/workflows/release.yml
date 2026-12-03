@@ -1,0 +1,88 @@
+name: Reviewed source release
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: Agent whose upstream version names this full-flake release
+        type: choice
+        required: true
+        options:
+          - azure-monitor-agent
+          - mdatp
+      expected-version:
+        description: Exact native package version, including any upstream build suffix
+        type: string
+        required: true
+      dry-run:
+        description: Verify everything and upload only notes/manifest; never create a tag or release
+        type: boolean
+        default: true
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: source-release-${{ inputs.agent }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'DamianFlynn/nixos-azure-agents' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preflight exact main CI, version, unused tag and both agents' mirror hashes
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGENT: ${{ inputs.agent }}
+          EXPECTED_VERSION: ${{ inputs.expected-version }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          args=()
+          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
+          python3 tools/release.py prepare --agent "$AGENT" --expected-version "$EXPECTED_VERSION" "${args[@]}" --output "$RUNNER_TEMP/release"
+      - name: Retain source-only preview and machine-readable manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-release-preview-${{ inputs.agent }}
+          path: |
+            ${{ runner.temp }}/release/release-notes.md
+            ${{ runner.temp }}/release/release-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    needs: prepare
+    if: inputs.dry-run == false && github.repository == 'DamianFlynn/nixos-azure-agents' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: source-release-preview-${{ inputs.agent }}
+          path: release
+      - name: Recheck main/CI and atomically create an immutable tag, then source-only release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          GH_REPO: DamianFlynn/nixos-azure-agents
+        run: |
+          set -euo pipefail
+          python3 -c 'import json,os; from pathlib import Path; m=json.loads(Path("release/release-manifest.json").read_text()); assert m["publicationEnabled"] is True and m["dryRun"] is False; assert m["tag"]==os.environ["TAG"] and m["sourceRevision"]==os.environ["GITHUB_SHA"]; assert m["repository"]==os.environ["GH_REPO"]'
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          CI_ID=$(python3 -c 'import json; print(json.load(open("release/release-manifest.json"))["ciEvidence"]["runId"])')
+          test "$(gh api "repos/$GH_REPO/actions/runs/$CI_ID" --jq '.status + ":" + .conclusion')" = completed:success
+          gh api -X POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
+          gh release create "$TAG" --repo "$GH_REPO" --verify-tag --target "$GITHUB_SHA" --title "$TAG" --notes-file release/release-notes.md release/release-manifest.json
+          # No overwrite/delete/retry path: partial publication requires manual review.

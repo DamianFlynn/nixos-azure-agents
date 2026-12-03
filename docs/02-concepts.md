@@ -34,15 +34,16 @@ Nix text, derivation arguments or a flake input would expose it in the world-
 readable store. A runtime pathname is safe only when the file itself is provisioned
 outside the store with suitable permissions.
 
-## Discovery is not deployment
+## Discovery proposes source changes, not deployment
 
 Three explicitly listed regional publisher manifests must agree. Only `Plugins`
 is eligible: `InternalPlugins` is deliberately excluded. Newest public payloads
 are streamed from two listed archive mirrors and must have equal computed SHA256
 values. This is a reproducibility/TOFU signal, **not a publisher signature or an
-independent publisher hash**. A metadata pull request proposes observation only;
-a maintainer separately reviews pins, licensing, native-byte checks and runtime
-evidence before changing shipped packages. See [the full procedure](acquisition-and-updates.md).
+independent publisher hash**. A human-reviewed PR can now propose pins, release
+metadata and changelog entries, with new tuples explicitly marked not runtime
+tested. A maintainer reviews licensing, native-byte checks and runtime evidence
+before merging; a separate manual release workflow grants no deployment authority. See [the full procedure](acquisition-and-updates.md).
 
 ## Deliberate absence of bypasses
 

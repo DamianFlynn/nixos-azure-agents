@@ -76,5 +76,6 @@ MIT licence. Obtain a separate rights review for vendor binaries and images.
 **Why no binaries or cache?** Conservative licensing and provenance boundaries;
 consumers acquire the upstream software themselves.
 
-**Is a metadata update PR an upgrade?** No. It changes observations, not package
-pins, production systems or the evidence boundary.
+**Does a discovery PR upgrade production?** No. It may now propose package pins,
+release metadata and changelog entries, with new tuples marked not runtime tested;
+it never auto-merges, releases or deploys. Review the actual diff and evidence.

@@ -19,7 +19,9 @@ this repository distributes no vendor binaries and offers no binary cache.
 | **Monitor** — AMA 1.46.1 / DEB 1.46.1-1628 | **Works for the tested profile:** truthful NixOS Heartbeat, real CPU Perf and user/daemon Syslog ingestion in an isolated Azure runtime test; vendor bytes unchanged. Full declarative cold boot, live DCR change, broader collectors and update/rollback are not yet covered. |
 | **Defender** — MDE 101.26101.0000 | **Experimental:** onboards/licenses, updates definitions and scans on demand. **Host real-time interception failed twice; eBPF did not initialise.** A second investigation is in progress, not a protection pass. |
 
-Both agents default **off**. No release is tagged. See [status and limitations](docs/06-operations.md).
+Both agents default **off**. See [actual source releases](https://github.com/DamianFlynn/nixos-azure-agents/releases),
+[the version policy](docs/08-maintenance.md) and [status and limitations](docs/06-operations.md).
+A prepared release entry or a successful dry run is not a published tag.
 
 ## What this is, and what it is not
 

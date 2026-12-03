@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "publicationEnabled": false,
+  "publicationGate": "First real release requires the separately reviewed hardened monitor module import and explicit manager authorisation.",
+  "hashProvenance": "SHA256 computed by this project from vendor downloads; mirror agreement is not a publisher-authenticated signature.",
+  "mdatpIndexes": [
+    {"base": "https://packages.microsoft.com/ubuntu/24.04/prod/", "index": "https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/main/binary-amd64/Packages.gz"},
+    {"base": "https://packages.microsoft.com/ubuntu/22.04/prod/", "index": "https://packages.microsoft.com/ubuntu/22.04/prod/dists/jammy/main/binary-amd64/Packages.gz"}
+  ],
+  "agents": {
+    "azure-monitor-agent": {
+      "upstreamVersion": "1.46.1-1628",
+      "extensionVersion": "1.46.1",
+      "packagingRevision": 1,
+      "packageIdentifier": "azuremonitoragent_1.46.1-1628_x86_64.deb",
+      "archiveUrl": "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip",
+      "archiveSha256": "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e",
+      "nestedPackageSha256": "54e4eb85ce02659e28b006cc2bbb5a02fadab8be872aadde7a0288e4e6716bd9",
+      "testedStatus": "Tested narrow Azure ingestion profile; unsupported NixOS",
+      "evidenceLevel": "Isolated live Azure runtime experiment, not full module lifecycle",
+      "evidenceDate": "2026-12-03",
+      "limitations": ["Cold boot/module activation, live DCR changes, broader collectors and update/rollback are not yet established.", "No Microsoft endorsement or support; no native-byte, platform, integrity or licence-check bypass."],
+      "upgradeNotes": "Review the full source and DCR profile; keep a prior system generation and test ingestion and rollback separately. Mutable vendor state is not rolled back by Nix."
+    },
+    "mdatp": {
+      "upstreamVersion": "101.26101.0000",
+      "packagingRevision": 1,
+      "packageIdentifier": "mdatp_101.26101.0000_amd64.deb",
+      "archiveUrl": "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_101.26101.0000_amd64.deb",
+      "archiveSha256": "f2f8e1507499c9c3d36ad7e6eea439eb2ffccd46e2f1c9f6486dd898c177cfe9",
+      "testedStatus": "Experimental: onboarding, licensing, definitions and on-demand scans worked; real-time interception failed twice",
+      "evidenceLevel": "Isolated live Azure experiment with failed host-protection checks",
+      "evidenceDate": "2026-12-03",
+      "limitations": ["eBPF did not initialise; no reliable real-time endpoint protection or Azure-resource correlation established.", "Use a supported operating system when protection or vendor support is required."],
+      "upgradeNotes": "Do not treat onboarding or an active daemon as protection. Review expiry/entitlement, onboarding privacy, kernel compatibility and effective interception before any operational use."
+    }
+  }
+}

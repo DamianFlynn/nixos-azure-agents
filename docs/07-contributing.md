@@ -41,6 +41,8 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 tests/test_collectors.py runtime/generate-collectors.py
 python3 -m unittest discover -s tests -p test_discovery.py -v
 python3 -m unittest discover -s tests -p test_source_tree.py -v
+python3 -m unittest discover -s tests -p test_release.py -v
+python3 tools/release.py validate
 python3 tools/check-source-tree.py
 python3 tools/check-doc-links.py
 nix flake check --no-build
