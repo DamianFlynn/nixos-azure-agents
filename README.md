@@ -51,8 +51,9 @@ inputs.azure-agents = {
 };
 ```
 
-Pass `inputs` (or `azure-agents`) into your `outputs` function, then import the module in
-one host. `nixosModules.default` is the module; `nixosModules.monitor` and
+Bind the outputs argument as `outputs = inputs@{ self, nixpkgs, ... }: ...;`
+so `inputs.azure-agents` is in scope, then import the module in one host.
+`nixosModules.default` is the module; `nixosModules.monitor` and
 `nixosModules.defender` are aliases of the same combined module, not separate switches.
 
 ```nix
@@ -84,14 +85,16 @@ alone changes nothing.
 | `monitor.environmentFile` | `/etc/opt/microsoft/azuremonitoragent/default` | Only this value is accepted today |
 | `defender.onboardingFile` | `null` | Absolute runtime string path outside the store, root-only JSON you supply |
 
-The module also exposes `packages.x86_64-linux.{azure-monitor-agent,ama-payload,mdatp,mdatp-payload}`
+The flake also exposes `packages.x86_64-linux.{azure-monitor-agent,ama-payload,mdatp,mdatp-payload}`
 and `overlays.default`. Only `x86_64-linux` is defined.
 
 ## Try it without Azure
 
 These need no Azure account and do not enrol anything (run from a clone). Python checks and
 `nix flake show` were verified on macOS arm64 for this README; the Nix build and VM checks need
-x86_64-linux (KVM for the VM test) and were **not** run here.
+x86_64-linux (KVM for the VM test). Those builds/checks run on GitHub-hosted Linux,
+not on the Mac; [Actions](https://github.com/DamianFlynn/nixos-azure-agents/actions)
+records the exact revisions and results.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1

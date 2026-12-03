@@ -16,6 +16,8 @@ retain separate vendor terms.
   and support policies, issue/PR templates, and one generated README illustration.
 - Tracked-artifact gate, documentation-link check, full-history secret-scan job
   and GitHub Actions dependency review proposals.
+- Hosted consumer evaluation using the public GitHub URL with access tokens,
+  netrc and interactive Git credentials disabled; both agents remain default off.
 
 ### Changed
 - Documentation explicitly separates tested AMA ingestion from unproven lifecycle

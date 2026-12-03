@@ -48,6 +48,12 @@ nix flake check -L
 nix build .#azure-monitor-agent .#mdatp --no-link -L
 ```
 
+CI also copies `tests/consumer-flake.nix` into a disposable directory and evaluates
+a consumer of the public URL at the actual PR-head/main revision. It disables Nix
+access tokens, netrc and interactive Git credentials, checks the followed nixpkgs
+input and verifies both agents are disabled. This proves anonymous source/module
+evaluation, not native runtime operation or vendor redistribution rights.
+
 Use hosted Linux/KVM when the local host cannot run these Nix outputs. Never put
 Azure credentials into fork CI. The PR workflow uses read-only permissions and
 no privileged `pull_request_target` execution. A passing test run is packaging
