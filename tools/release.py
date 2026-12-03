@@ -102,9 +102,12 @@ def mdatp_records(index, fetch=discovery.read):
         if not re.fullmatch(r'\d+\.\d+\.\d+', version):
             raise ValueError("Unexpected MDE version")
         filename = fields['Filename']
-        if filename != f'pool/main/m/mdatp/mdatp_{version}_amd64.deb':
+        # Microsoft's older Jammy entries use .amd64, newer entries _amd64.
+        # Read the listed Filename, never manufacture or probe a substituted URL.
+        expected = [f'pool/main/m/mdatp/mdatp_{version}{suffix}amd64.deb' for suffix in ['_', '.']]
+        if filename not in expected:
             raise ValueError('MDE version/filename mismatch')
-        if not re.fullmatch(r'pool/main/m/mdatp/mdatp_[0-9.]+_amd64\.deb', filename):
+        if not re.fullmatch(r'pool/main/m/mdatp/mdatp_[0-9.]+[_.]amd64\.deb', filename):
             raise ValueError("Unlisted/unsafe MDE archive path")
         digest = fields['SHA256']
         if not re.fullmatch(r'[0-9a-f]{64}', digest):
