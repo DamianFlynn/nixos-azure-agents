@@ -67,7 +67,7 @@ jobs:
           nix eval --raw .#nixosConfigurations.consumer.config.system.build.toplevel.drvPath --no-write-lock-file
           test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.monitor.enable --no-write-lock-file)" = false
           test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.defender.enable --no-write-lock-file)" = false
-          python3 -c 'import json; d=json.load(open("flake.lock")); n=d["nodes"]["azure-agents"]; assert n["inputs"]["nixpkgs"] == ["nixpkgs"]; print("Anonymous public consumer source:", n["locked"]["rev"])'
+          python3 -c 'import json; d=json.load(open("flake.lock")); n=d["nodes"]["azure-agents"]; assert n["inputs"]["nixpkgs"] == ["nixpkgs"]; print("Anonymous public consumer source:", n["locked"]["rev"]); print("Anonymous public consumer locked node:", json.dumps(n["locked"], sort_keys=True))'
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
