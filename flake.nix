@@ -55,6 +55,15 @@
           python3 ${./tests/test_collectors.py} ${./runtime/generate-collectors.py}
           touch "$out"
         '';
+        discovery = pkgs.runCommand "publisher-discovery-unit-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+          export PYTHONDONTWRITEBYTECODE=1
+          cp -r ${./tools} tools
+          mkdir tests
+          cp ${./tests/test_discovery.py} tests/test_discovery.py
+          cp -r ${./tests/fixtures} tests/fixtures
+          python3 tests/test_discovery.py
+          touch "$out"
+        '';
         vm = pkgs.testers.runNixOSTest (import ./tests/vm.nix { module = self.nixosModules.default; });
       };
     };

@@ -78,9 +78,14 @@ For security-sensitive reports use GitHub's private vulnerability reporting if
 enabled; otherwise contact the repository owner privately before filing details.
 Do not treat this experimental repository as the vendor's security-report channel.
 
-Updates require human [publisher-manifest acquisition](docs/acquisition-and-updates.md),
-provenance/licence review, package inventory comparison and
-licensed Azure/runtime tests; MDE versions expire. A weekly discovery PR is a
-review prompt, not an automatic binary update. No release is tagged yet. See the
+Weekly [anonymous publisher-manifest discovery](docs/acquisition-and-updates.md)
+compares three manifests and streams the newest explicitly listed AMA archive
+from two listed mirrors, opening a human-review PR on changed findings. Archive
+hashes are **computed by us at discovery time, not publisher-authenticated**
+(trust on first use); the manifests contain no archive hash/signature. Unlisted
+versions are never fetched/selected, even if a cached archive is public. Updates
+still require human provenance/licence review, inventory comparison and licensed
+Azure/runtime tests; MDE versions expire. A discovery PR is a review prompt, not
+an automatic binary update. No release is tagged yet. See the
 plan for honest maintenance estimates, two-update-cycle release gate, integration
 design and open Microsoft questions. Publication is the owner's decision.

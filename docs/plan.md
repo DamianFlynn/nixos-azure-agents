@@ -92,12 +92,18 @@ tests need separate owner approval, entitlement, budget and private evidence.
 No release tag initially. Packaging version tracks the upstream tuple in release
 notes; module API changes use semantic versioning once a first release is approved.
 Every version records upstream versions/hashes, nixpkgs and evidence matrix.
-Weekly discovery opens an update-review PR when vendor repository version or AMA
-open wrapper version changes; it must not fabricate a new AMA archive URL or
-silently update binaries. Human obtains authoritative publisher manifest, verifies
-signature/HTTPS provenance, licences, expiry, full file/hook/dependency differences,
-then repins hashes, builds, tests cold/reboot/DCR/update/rollback and effective
-Defender coverage before merging a version bump. MDE builds expire; a stale green
+Weekly discovery opens an update-review PR for vendor repository changes or the
+newest explicitly listed AMA version from three seeded anonymous publisher
+manifests. Verify all manifest mirrors agree; use only listed archive URIs, stream
+the newest version from at least two listed mirrors and require equal computed
+SHA256s. These hashes are computed by us at discovery time, not publisher-
+authenticated (trust on first use); the manifest supplies no hash/signature.
+Record manifest/archive URIs and discovery time in the review PR, never archives.
+Never guess hosts or fetch/select unlisted versions, even if a cached archive is
+publicly readable. Human reviews provenance, licences, expiry and full file/hook/
+dependency differences, then repins and tests cold/reboot/DCR/update/rollback and
+effective Defender coverage before merging a version bump. See
+[primary route and manual fallback](acquisition-and-updates.md). MDE builds expire; a stale green
 CI build is not ongoing security coverage. Require two repeatable upstream update
 cycles before advertising a maintained offering.
 
@@ -130,7 +136,9 @@ an image in this task.
 ## Open Microsoft/owner questions
 
 Which exact terms govern independent recipes, hosted builds, internal use and
-cross-customer images? Is a stable signed full AMA package feed available? Is the
+cross-customer images? Please document the observed public publisher manifests as
+a durable contract, their rollout/withdrawal semantics and release announcements,
+and provide publisher-authenticated hashes/signatures (currently absent). Is the
 independent bootstrap/DCR API supported, and what is required for a NixOS support
 entry? What native host-mount/kernel loader is supported for MDE, why did declared
 fanotify miss writes, why did eBPF fail, and how should Azure correlation work?

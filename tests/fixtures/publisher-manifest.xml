@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal recorded public publisher schema/entries, reconstructed for tests.
+     Contains no goal state, private identifiers, tokens or vendor binary bytes.
+     Original observed feed SHA256:
+     ceaedd72c9320374073763e2586d03a39231cf028f7c7a89942c567731e8c370
+     This reduced fixture has its own different hash. -->
+<PluginVersionManifest>
+  <Plugins>
+    <Plugin>
+      <Version>1.46.0</Version>
+      <Uris>
+        <Uri>https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.0.zip</Uri>
+        <Uri>https://umsatcp41m34r44pr3n2.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.0.zip</Uri>
+      </Uris>
+    </Plugin>
+    <Plugin>
+      <Version>1.46.1</Version>
+      <Uris>
+        <Uri>https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip</Uri>
+        <Uri>https://umsatcp41m34r44pr3n2.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip</Uri>
+      </Uris>
+    </Plugin>
+  </Plugins>
+  <InternalPlugins>
+    <Plugin>
+      <Version>1.47.0</Version>
+      <Uris>
+        <Uri>https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip</Uri>
+        <Uri>https://umsatcp41m34r44pr3n2.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip</Uri>
+      </Uris>
+    </Plugin>
+  </InternalPlugins>
+</PluginVersionManifest>
