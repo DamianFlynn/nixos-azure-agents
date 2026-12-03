@@ -1,0 +1,36 @@
+name: It worked for me
+description: Tell me what you tried and what you saw, even if it just works
+title: "Worked: "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: "Unsupported community project. Never include tokens, onboarding files, or tenant, subscription, workspace or host identifiers. Use placeholders."
+  - type: input
+    id: revision
+    attributes:
+      label: Commit revision, NixOS version and kernel
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: How far did you get? (see docs/try-it.md)
+      options:
+        - Read the docs only
+        - Azure-free checks (tests and nix flake check)
+        - Monitor on a disposable Azure VM
+        - Defender experiment
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What you saw
+      description: For Monitor, which data actually arrived at the destination (Heartbeat, Perf, Syslog)? For Defender, distinguish onboarding, scans and real-time interception.
+    validations:
+      required: true
+  - type: textarea
+    id: rough
+    attributes:
+      label: Rough edges, unclear docs or surprises

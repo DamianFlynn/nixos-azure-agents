@@ -21,9 +21,28 @@ this repository distributes no vendor binaries and offers no binary cache.
 
 Both agents default **off**. No release is tagged. See [status and limitations](docs/06-operations.md).
 
-## Quick start
+## What this is, and what it is not
 
-On an existing **x86_64-linux NixOS** host, add to its flake:
+- **Is:** Nix recipes that fetch Microsoft's agent archives at build time, check pinned
+  hashes, keep the native bytes unchanged, and an opt-in NixOS module that runs them
+  under independent systemd units with a truthful (NixOS) OS identity.
+- **Is not:** a Microsoft product, a supported configuration, a bypass of vendor checks, or
+  a protection claim. The official AMA installer refuses NixOS (exit 51); this project does
+  not run, patch or imitate it.
+- **No vendor binaries** are committed, released or cached here. You build on your own
+  machine and are responsible for your Microsoft entitlement. Both packages are `unfree`;
+  [licensing](docs/licensing.md) explains why public fetchability is not a redistribution
+  grant and why you should not publish images or caches containing the agents.
+- **Defender:** onboarding, licensing, definition updates and on-demand scans worked in
+  testing; host real-time interception failed twice and eBPF did not initialise. Treat it
+  as an experiment, never as endpoint protection.
+- **Monitor:** Heartbeat, CPU Perf and user/daemon Syslog reached Log Analytics in an
+  isolated Azure test. Cold boot, live DCR changes, other collectors and update/rollback
+  are not yet covered.
+
+## Use it in your flake
+
+Add the input (`nixpkgs` is the NixOS 26.05 channel in this flake; follow your own):
 
 ```nix
 inputs.azure-agents = {
@@ -32,25 +51,89 @@ inputs.azure-agents = {
 };
 ```
 
-Include the input in your `outputs` arguments, then add to that host's modules:
+Pass `inputs` (or `azure-agents`) into your `outputs` function, then import the module in
+one host. `nixosModules.default` is the module; `nixosModules.monitor` and
+`nixosModules.defender` are aliases of the same combined module, not separate switches.
 
 ```nix
-inputs.azure-agents.nixosModules.default
-({ ... }: {
-  nixpkgs.config.allowUnfree = true; # review vendor terms and your entitlement
-  services.azureAgents.monitor = {
-    enable = true;
-    acknowledgeUnsupported = true;
-    managedIdentityClientIdFile = "/run/azure-agents/identity-client-id";
-  };
-})
+modules = [
+  inputs.azure-agents.nixosModules.default
+  ({ ... }: {
+    nixpkgs.config.allowUnfree = true; # review vendor terms and your entitlement
+    services.azureAgents.monitor = {
+      enable = true;
+      acknowledgeUnsupported = true;   # required; module assertion fails without it
+      managedIdentityClientIdFile = "/run/azure-agents/identity-client-id";
+    };
+  })
+];
 ```
 
-Lock the input with `nix flake lock`. Before activation, your runtime provisioning
-must create that file with the real public client UUID of an identity assigned
-to the VM, and you must supply the Azure resources and associations described in
-the [consumer guide](docs/04-how-to-use.md). This is not a standalone copy/paste
-Azure deployment. Never put tokens or onboarding material in the Nix store.
+Options under `services.azureAgents` (read from `modules/agents.nix`; full table in
+[reference](docs/05-reference.md)). Everything is **off by default**; importing the module
+alone changes nothing.
+
+| Option | Default | Notes |
+|---|---|---|
+| `monitor.enable` / `defender.enable` | `false` | Starts the units |
+| `monitor.acknowledgeUnsupported` / `defender.acknowledgeUnsupported` | `false` | Must be `true` when enabled |
+| `monitor.package` / `defender.package` | the flake's package | Nullable; must be non-null when enabled |
+| `monitor.managedIdentityClientId` | `""` | Public UUID of the identity assigned to the VM, never a token |
+| `monitor.managedIdentityClientIdFile` | `null` | Absolute runtime path outside `/nix/store`; file holds only that UUID. One of the two identity options is required |
+| `monitor.installRuntimeSupport` | `false` | Install units without boot activation (image integration) |
+| `monitor.environmentFile` | `/etc/opt/microsoft/azuremonitoragent/default` | Only this value is accepted today |
+| `defender.onboardingFile` | `null` | Absolute runtime string path outside the store, root-only JSON you supply |
+
+The module also exposes `packages.x86_64-linux.{azure-monitor-agent,ama-payload,mdatp,mdatp-payload}`
+and `overlays.default`. Only `x86_64-linux` is defined.
+
+## Try it without Azure
+
+These need no Azure account and do not enrol anything (run from a clone). Python checks and
+`nix flake show` were verified on macOS arm64 for this README; the Nix build and VM checks need
+x86_64-linux (KVM for the VM test) and were **not** run here.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 tests/test_collectors.py runtime/generate-collectors.py
+python3 -m unittest discover -s tests -p test_discovery.py
+python3 -m unittest discover -s tests -p test_source_tree.py
+python3 tools/check-source-tree.py
+python3 tools/check-doc-links.py
+nix flake check --no-build                  # evaluate only
+nix build .#azure-monitor-agent .#mdatp --no-link -L   # downloads vendor archives
+nix flake check -L                          # checks: evaluation, ama-bytes, mdatp-bytes, collector, discovery, vm
+```
+
+Package builds download Microsoft's archives from the public publisher URLs. A passing check
+proves packaging and generated configuration only, not ingestion and not protection.
+
+## What you must supply
+
+A real Azure environment, none of which this flake creates:
+
+- an Azure VM (the Monitor runtime reads instance metadata) with a **user-assigned managed
+  identity** assigned, and a runtime file containing its public client UUID;
+- a **Log Analytics workspace**, a Linux **data collection rule** (and a DCE if your network
+  design needs one) and a **DCR association** to that VM;
+- outbound HTTPS and metadata access (plus DNS/routing for private networking);
+- for Defender: a valid **Defender for Endpoint / server entitlement**, your own onboarding
+  JSON, and consent to the telemetry. Onboarding material never goes in the Nix store or git.
+
+Details and permission guidance: [consumer guide](docs/04-how-to-use.md).
+
+## What the flake deliberately does not do
+
+It does not create workspaces, DCRs, associations or identities; read VM tags; publish
+binaries, images or a cache; accept tokens, workspace keys or onboarding data as Nix values;
+patch or disable vendor integrity, tamper or platform checks; auto-restart a unit through a
+vendor refusal; or promise support, upgrades or protection. Discovery hashes are computed by
+this project, not publisher-authenticated, and a weekly workflow only opens a PR for human review.
+
+## Try it and tell me where it breaks
+
+This is early. Follow [Try it](docs/try-it.md), then open an issue: a
+"it worked for me" report is as useful as a bug.
 
 ## Architecture at a glance
 
@@ -73,7 +156,7 @@ Read [how it works](docs/02-concepts.md) and [licensing](docs/licensing.md).
 [Documentation index](docs/00-index.md) · [Getting started](docs/01-getting-started.md)
 · [Concepts](docs/02-concepts.md) · [Architecture](docs/03-architecture.md)
 · [Consumer how-to](docs/04-how-to-use.md) · [Reference](docs/05-reference.md)
-· [Operations](docs/06-operations.md) · [Contributing](CONTRIBUTING.md)
+· [Try it](docs/try-it.md) · [Operations](docs/06-operations.md) · [Contributing](CONTRIBUTING.md)
 · [Security](SECURITY.md) · [Decisions](docs/adrs/00-index.md)
 · [Changelog](CHANGELOG.md) · [Questions for Microsoft](docs/09-microsoft-questions.md)
 
