@@ -32,7 +32,8 @@ inputs.azure-agents = {
 };
 ```
 
-Include the input in your `outputs` arguments, then add to that host's modules:
+Bind the outputs argument as `outputs = inputs@{ self, nixpkgs, ... }: ...;`
+so `inputs.azure-agents` is in scope, then add to that host's modules:
 
 ```nix
 inputs.azure-agents.nixosModules.default

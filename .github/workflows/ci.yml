@@ -30,6 +30,35 @@ jobs:
           echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  '"$RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --log-opts=--all --redact --no-banner .
+  consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
+        with:
+          github_access_token: ''
+      - name: Evaluate a consumer from the public URL without credentials
+        env:
+          SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ''
+          GITHUB_TOKEN: ''
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          NIX_CONFIG: |
+            access-tokens =
+            netrc-file = /dev/null
+        run: |
+          mkdir "$RUNNER_TEMP/public-consumer"
+          cp tests/consumer-flake.nix "$RUNNER_TEMP/public-consumer/flake.nix"
+          cd "$RUNNER_TEMP/public-consumer"
+          nix flake lock --override-input azure-agents "github:DamianFlynn/nixos-azure-agents/$SOURCE_REV"
+          nix eval --raw .#nixosConfigurations.consumer.config.system.build.toplevel.drvPath --no-write-lock-file
+          test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.monitor.enable --no-write-lock-file)" = false
+          test "$(nix eval --json .#nixosConfigurations.consumer.config.services.azureAgents.defender.enable --no-write-lock-file)" = false
+          python3 -c 'import json; d=json.load(open("flake.lock")); n=d["nodes"]["azure-agents"]; assert n["inputs"]["nixpkgs"] == ["nixpkgs"]; print("Anonymous public consumer source:", n["locked"]["rev"])'
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
