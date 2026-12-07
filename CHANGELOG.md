@@ -25,6 +25,12 @@ agents remain under their vendor terms. Every agent tag pins the whole flake.
 
 ## azure-monitor-agent
 
+### azure-monitor-agent-1.47.0-1644-r1
+
+- Propose upstream `1.47.0-1644` with project-computed archive SHA256 `dfbe431f0b9a538539b47997f321f7c97b71c9170d2bb996d34588332c84e003` after two explicitly listed downloads agreed.
+- Not publisher-authenticated; human licence/provenance, CI, lifecycle and actual protection review required before merge/release.
+- Prior runtime evidence is not transferred to the proposed version. Keep both agents default off and test rollback separately.
+
 ### azure-monitor-agent-1.46.1-1628-r1
 
 #### Added
@@ -50,6 +56,12 @@ agents remain under their vendor terms. Every agent tag pins the whole flake.
   repeat actual ingestion and mutable-state rollback checks on your baseline.
 
 ## mdatp
+
+### mdatp-101.26102.0001-r1
+
+- Propose upstream `101.26102.0001` with project-computed archive SHA256 `455df6f4f38b89c1b443c4153d55532a7e4c5a6b4138729a808b42b7633f2e3e` after two explicitly listed downloads agreed.
+- Not publisher-authenticated; human licence/provenance, CI, lifecycle and actual protection review required before merge/release.
+- Prior runtime evidence is not transferred to the proposed version. Keep both agents default off and test rollback separately.
 
 ### mdatp-101.26101.0000-r1
 

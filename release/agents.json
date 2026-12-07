@@ -4,50 +4,96 @@
   "publicationGate": "First owner-authorised Monitor and Defender r1 cuts completed; publication is closed again. Any further source release needs a new reviewed gate change and explicit owner authority; image publication remains separately unauthorised.",
   "hashProvenance": "SHA256 computed by this project from vendor downloads; mirror agreement is not a publisher-authenticated signature.",
   "mdatpIndexes": [
-    {"base": "https://packages.microsoft.com/ubuntu/24.04/prod/", "index": "https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/main/binary-amd64/Packages.gz"},
-    {"base": "https://packages.microsoft.com/ubuntu/22.04/prod/", "index": "https://packages.microsoft.com/ubuntu/22.04/prod/dists/jammy/main/binary-amd64/Packages.gz"}
+    {
+      "base": "https://packages.microsoft.com/ubuntu/24.04/prod/",
+      "index": "https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/main/binary-amd64/Packages.gz"
+    },
+    {
+      "base": "https://packages.microsoft.com/ubuntu/22.04/prod/",
+      "index": "https://packages.microsoft.com/ubuntu/22.04/prod/dists/jammy/main/binary-amd64/Packages.gz"
+    }
   ],
   "agents": {
     "azure-monitor-agent": {
-      "upstreamVersion": "1.46.1-1628",
-      "extensionVersion": "1.46.1",
+      "upstreamVersion": "1.47.0-1644",
+      "extensionVersion": "1.47.0",
       "packagingRevision": 1,
-      "packageIdentifier": "azuremonitoragent_1.46.1-1628_x86_64.deb",
-      "archiveUrl": "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip",
-      "archiveSha256": "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e",
-      "nestedPackageSha256": "54e4eb85ce02659e28b006cc2bbb5a02fadab8be872aadde7a0288e4e6716bd9",
-      "testedStatus": "Passed narrow module lifecycle and CPU/memory/root-disk percentage/journal ingestion in one isolated Azure test; unsupported",
-      "evidenceLevel": "Isolated live module reboot, live DCR change, public version cycle, removal and missing-identity/association failures",
-      "evidenceDate": "2026-12-03",
+      "packageIdentifier": "azuremonitoragent_1.47.0-1644_x86_64.deb",
+      "archiveUrl": "https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip",
+      "archiveSha256": "dfbe431f0b9a538539b47997f321f7c97b71c9170d2bb996d34588332c84e003",
+      "nestedPackageSha256": "d4db790cf543960ab75021af8e968a4a52ee8bf11c74181217a583a02b4f05d3",
+      "testedStatus": "Not runtime tested for this proposed upstream tuple",
+      "evidenceLevel": "Acquisition/provenance proposal only; full CI and licensed runtime review required",
+      "evidenceDate": "2026-12-07",
       "runtimeEvidence": {
-        "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
-        "versionCycle": ["1.46.0-1610", "1.46.1-1628", "1.46.0-1610"],
-        "hostDisk": "Unchanged vendor collector through an external loader in host mount namespace; not FHS rootfs or a fabricated gauge",
-        "boundedRemoval": "Units/processes stopped and bounded closed destination queries returned no rows; mutable state retained"
+        "status": "Not runtime tested for this proposed upstream tuple; previous runtime observations are historical only"
       },
-      "limitations": ["One isolated tested OS/kernel/profile only; arbitrary counters, all DCR schemas, fleet capacity and safe unattended upgrades are not established.", "Official extension still refuses NixOS with exit 51; no Microsoft support/endorsement or native-byte/platform/licence/integrity/tamper-check bypass."],
-      "upgradeNotes": "Review source subset and real DCR/identity. Keep a prior generation; repeat boot, live rule change, actual destination and rollback checks on your baseline. Mutable vendor state is not rolled back or erased by Nix."
+      "limitations": [
+        "Prior-tuple limitations, not retested for this proposal: One isolated tested OS/kernel/profile only; arbitrary counters, all DCR schemas, fleet capacity and safe unattended upgrades are not established. Official extension still refuses NixOS with exit 51; no Microsoft support/endorsement or native-byte/platform/licence/integrity/tamper-check bypass.",
+        "Previous runtime evidence does not establish this new upstream tuple or lifecycle."
+      ],
+      "upgradeNotes": "Review source subset and real DCR/identity. Keep a prior generation; repeat boot, live rule change, actual destination and rollback checks on your baseline. Mutable vendor state is not rolled back or erased by Nix.",
+      "priorRuntimeEvidence": {
+        "upstreamVersion": "1.46.1-1628",
+        "testedStatus": "Passed narrow module lifecycle and CPU/memory/root-disk percentage/journal ingestion in one isolated Azure test; unsupported",
+        "evidenceLevel": "Isolated live module reboot, live DCR change, public version cycle, removal and missing-identity/association failures",
+        "evidenceDate": "2026-12-03",
+        "limitations": [
+          "One isolated tested OS/kernel/profile only; arbitrary counters, all DCR schemas, fleet capacity and safe unattended upgrades are not established.",
+          "Official extension still refuses NixOS with exit 51; no Microsoft support/endorsement or native-byte/platform/licence/integrity/tamper-check bypass."
+        ],
+        "runtimeEvidence": {
+          "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
+          "versionCycle": [
+            "1.46.0-1610",
+            "1.46.1-1628",
+            "1.46.0-1610"
+          ],
+          "hostDisk": "Unchanged vendor collector through an external loader in host mount namespace; not FHS rootfs or a fabricated gauge",
+          "boundedRemoval": "Units/processes stopped and bounded closed destination queries returned no rows; mutable state retained"
+        }
+      }
     },
     "mdatp": {
-      "upstreamVersion": "101.26101.0000",
+      "upstreamVersion": "101.26102.0001",
       "packagingRevision": 1,
-      "packageIdentifier": "mdatp_101.26101.0000_amd64.deb",
-      "archiveUrl": "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_101.26101.0000_amd64.deb",
-      "archiveSha256": "f2f8e1507499c9c3d36ad7e6eea439eb2ffccd46e2f1c9f6486dd898c177cfe9",
-      "testedStatus": "Experimental native-host: local real-time interception and eBPF worked, including after full reboot; not a claim that the host is protected",
-      "evidenceLevel": "One isolated licensed/healthy native-host test: two distinct host EICAR downloads quarantined automatically before read/custom scan, second after reboot",
-      "evidenceDate": "2026-12-03",
+      "packageIdentifier": "mdatp_101.26102.0001_amd64.deb",
+      "archiveUrl": "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_101.26102.0001_amd64.deb",
+      "archiveSha256": "455df6f4f38b89c1b443c4153d55532a7e4c5a6b4138729a808b42b7633f2e3e",
+      "testedStatus": "Not runtime tested for this proposed upstream tuple",
+      "evidenceLevel": "Acquisition/provenance proposal only; full CI and licensed runtime review required",
+      "evidenceDate": "2026-12-07",
       "runtimeEvidence": {
-        "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
-        "mode": "native-host; FHS missed host interception and is diagnostics only",
-        "prerequisites": ["normal libelf resolution", "actual host security.pam.package inode at vendor fixed discovery path"],
-        "ebpf": "Vendor-selected unchanged object attached successfully; no forced BPF object, fake kernel flags or security weakening",
-        "nativeIntegrity": "All 364 publisher-supplied MD5 entries matched original files; not publisher signature verification",
-        "cloudEDR": "Not validated: lastSeen did not advance; bounded hunting query empty; process stimulus had a fixture error",
-        "azureCorrelation": "Not validated; no Defender for Cloud linkage established"
+        "status": "Not runtime tested for this proposed upstream tuple; previous runtime observations are historical only"
       },
-      "limitations": ["Local success is not sustained cloud EDR, Azure-resource correlation, lossless event coverage, vendor support or fleet protection assurance.", "Host-wide conventional glibc interpreter, read-only vendor bind and actual-host PAM alias are explicit opt-ins; no authentication-policy substitution. Startup warnings/transient unhealthy states remain.", "FHS mode cannot provide host real-time protection. Vendor processes move to /mde; unit-only resource accounting/limits are not complete."],
-      "upgradeNotes": "Review entitlement/expiry, private onboarding, host-wide ABI ownership and real kernel compatibility. Observe bounded readiness and actual interception separately from cloud freshness/correlation; repeat after boot and upgrades. Normal stop cleans only owned aliases; inspect retained state after abnormal shutdown or rollback. Use a supported host when protection or vendor support is required."
+      "limitations": [
+        "Prior-tuple limitations, not retested for this proposal: Local success is not sustained cloud EDR, Azure-resource correlation, lossless event coverage, vendor support or fleet protection assurance. Host-wide conventional glibc interpreter, read-only vendor bind and actual-host PAM alias are explicit opt-ins; no authentication-policy substitution. Startup warnings/transient unhealthy states remain. FHS mode cannot provide host real-time protection. Vendor processes move to /mde; unit-only resource accounting/limits are not complete.",
+        "Previous runtime evidence does not establish this new upstream tuple or lifecycle."
+      ],
+      "upgradeNotes": "Review entitlement/expiry, private onboarding, host-wide ABI ownership and real kernel compatibility. Observe bounded readiness and actual interception separately from cloud freshness/correlation; repeat after boot and upgrades. Normal stop cleans only owned aliases; inspect retained state after abnormal shutdown or rollback. Use a supported host when protection or vendor support is required.",
+      "priorRuntimeEvidence": {
+        "upstreamVersion": "101.26101.0000",
+        "testedStatus": "Experimental native-host: local real-time interception and eBPF worked, including after full reboot; not a claim that the host is protected",
+        "evidenceLevel": "One isolated licensed/healthy native-host test: two distinct host EICAR downloads quarantined automatically before read/custom scan, second after reboot",
+        "evidenceDate": "2026-12-03",
+        "limitations": [
+          "Local success is not sustained cloud EDR, Azure-resource correlation, lossless event coverage, vendor support or fleet protection assurance.",
+          "Host-wide conventional glibc interpreter, read-only vendor bind and actual-host PAM alias are explicit opt-ins; no authentication-policy substitution. Startup warnings/transient unhealthy states remain.",
+          "FHS mode cannot provide host real-time protection. Vendor processes move to /mde; unit-only resource accounting/limits are not complete."
+        ],
+        "runtimeEvidence": {
+          "platform": "NixOS 26.05 / Linux 6.18.63 / x86_64 Azure",
+          "mode": "native-host; FHS missed host interception and is diagnostics only",
+          "prerequisites": [
+            "normal libelf resolution",
+            "actual host security.pam.package inode at vendor fixed discovery path"
+          ],
+          "ebpf": "Vendor-selected unchanged object attached successfully; no forced BPF object, fake kernel flags or security weakening",
+          "nativeIntegrity": "All 364 publisher-supplied MD5 entries matched original files; not publisher signature verification",
+          "cloudEDR": "Not validated: lastSeen did not advance; bounded hunting query empty; process stimulus had a fixture error",
+          "azureCorrelation": "Not validated; no Defender for Cloud linkage established"
+        }
+      }
     }
   }
 }

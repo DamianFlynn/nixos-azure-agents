@@ -1,24 +1,24 @@
 {
   "ama": {
-    "version": "1.46.1",
+    "version": "1.47.0",
     "manifestUrls": [
       "https://umsalrz14bt3g01qd1bg.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_manifest.xml",
       "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_manifest.xml",
       "https://umsavxd5bwlbmzjg2dkk.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_manifest.xml"
     ],
-    "manifestSha256ComputedByUs": "ceaedd72c9320374073763e2586d03a39231cf028f7c7a89942c567731e8c370",
+    "manifestSha256ComputedByUs": "0e3c79312ee03de7f2f33e71659b1de938be4f48943c882034f10f43e94ff351",
     "archives": [
       {
-        "uri": "https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip",
-        "sha256ComputedByUs": "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e"
+        "uri": "https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip",
+        "sha256ComputedByUs": "dfbe431f0b9a538539b47997f321f7c97b71c9170d2bb996d34588332c84e003"
       },
       {
-        "uri": "https://umsatcp41m34r44pr3n2.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip",
-        "sha256ComputedByUs": "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e"
+        "uri": "https://umsatcp41m34r44pr3n2.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip",
+        "sha256ComputedByUs": "dfbe431f0b9a538539b47997f321f7c97b71c9170d2bb996d34588332c84e003"
       }
     ],
     "archiveHashProvenance": "Computed by us at discovery time; not publisher-authenticated; trust on first use",
-    "discoveredAt": "2026-12-03T12:00:50.537443+00:00"
+    "discoveredAt": "2026-12-07T21:51:58.564204+00:00"
   },
-  "mdatpRepositoryVersion": "101.26101.0000"
+  "mdatpRepositoryVersion": "101.26102.0001"
 }
