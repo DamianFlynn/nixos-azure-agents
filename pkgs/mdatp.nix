@@ -1,12 +1,12 @@
 { pkgs }:
 let
-  version = "101.26101.0000";
+  version = "101.26102.0001";
   payload = pkgs.stdenvNoCC.mkDerivation {
     pname = "mdatp-vendor-payload";
     inherit version;
     src = pkgs.fetchurl {
       url = "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_${version}_amd64.deb";
-      sha256 = "f2f8e1507499c9c3d36ad7e6eea439eb2ffccd46e2f1c9f6486dd898c177cfe9";
+      sha256 = "455df6f4f38b89c1b443c4153d55532a7e4c5a6b4138729a808b42b7633f2e3e";
     };
     nativeBuildInputs = [ pkgs.dpkg ];
     unpackPhase = ''dpkg-deb -x "$src" unpacked'';

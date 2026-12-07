@@ -3,11 +3,11 @@
 # Runtime terms remain unresolved for community redistribution; no binary cache.
 {
   stable = {
-    version = "1.46.1-1628";
-    handlerVersion = "1.46.1";
-    url = "https://umsavzn01x3b4bwsnkzb.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.46.1.zip";
-    archiveHash = "1e17e461ea99d155271179d7e7848ca8f75e7a55f3299c1f7ee51ccaf6e5243e";
-    debHash = "54e4eb85ce02659e28b006cc2bbb5a02fadab8be872aadde7a0288e4e6716bd9";
+    version = "1.47.0-1644";
+    handlerVersion = "1.47.0";
+    url = "https://umsadq312s0p3txd0tmp.blob.core.windows.net/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8/bab0cbee-153b-ca2c-b8ec-eea35f48a1e8_1.47.0.zip";
+    archiveHash = "dfbe431f0b9a538539b47997f321f7c97b71c9170d2bb996d34588332c84e003";
+    debHash = "d4db790cf543960ab75021af8e968a4a52ee8bf11c74181217a583a02b4f05d3";
   };
   # Latest public release is already stable. Exercise rollback/re-upgrade with
   # the previous PUBLIC version, never InternalPlugins (1.47 is not authorized).
